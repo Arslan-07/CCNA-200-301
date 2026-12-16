@@ -363,6 +363,73 @@ Application / Presentation / Session
 Data → Segment/Datagram → Packet → Frame → Bits.
 
 ---
+14. Data Encapsulation — Headers and Trailers
+
+14.1 What is Data Encapsulation?
+
+Data Encapsulation is the process of adding protocol-related information to data as it moves from higher network layers to lower layers before transmission.
+
+This information helps network devices understand, deliver, and process the data.
+
+14.2 Header
+
+A Header is control information added before the actual data (payload).
+
+It may contain:
+
+Source Address
+
+Destination Address
+
+Protocol Information
+
+Sequence Numbers
+
+Other control information
+
+14.3 Payload
+
+Payload is the actual data being carried by a protocol.
+
+For example:
+
+An Ethernet frame can carry an IP packet as its payload.
+
+An IP packet can carry a TCP segment as its payload.
+
+14.4 Trailer
+
+A Trailer is control information added after the payload when a protocol uses one.
+
+In Ethernet, the Frame Check Sequence (FCS) is included in the trailer.
+
+14.5 Basic Structure
+
++----------+----------+----------+
+|  Header  | Payload  |  Trailer |
++----------+----------+----------+
+
+14.6 Ethernet Example
+
+An Ethernet frame contains:
+
+Ethernet Header
+
+Payload
+
+FCS Trailer
+
+14.7 Important Points
+
+Header comes before payload.
+
+Payload carries the actual data.
+
+Trailer comes after payload when the protocol uses one.
+
+Ethernet uses an FCS field for error detection.
+
+Not every protocol uses a trailer.
 
 ## Lesson Progress Status
 
