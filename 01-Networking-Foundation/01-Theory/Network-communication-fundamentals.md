@@ -1375,6 +1375,82 @@ Bandwidth is not the same as actual throughput.
 
 Higher bandwidth does not automatically guarantee lower latency.
 
+26. Throughput
+
+26.1 What is Throughput?
+
+Throughput is the actual amount of data successfully transferred across a network per unit of time.
+
+It represents the achieved data transfer rate.
+
+26.2 Throughput Example
+
+Suppose a connection has:
+
+Bandwidth: 100 Mbps
+
+Actual Throughput: 60 Mbps
+
+This means the connection has a theoretical capacity of 100 Mbps, but the measured successful transfer rate is 60 Mbps.
+
+26.3 Bandwidth vs Throughput
+
+Feature
+
+Bandwidth
+
+Throughput
+
+Meaning
+
+Maximum theoretical capacity
+
+Actual achieved transfer rate
+
+Nature
+
+Capacity
+
+Performance
+
+Example
+
+100 Mbps
+
+60 Mbps
+
+Affected by congestion
+
+Actual available capacity may be constrained
+
+Yes
+
+26.4 Factors Affecting Throughput
+
+Network congestion.
+
+Packet loss.
+
+Latency.
+
+Protocol overhead.
+
+Hardware limitations.
+
+Server performance.
+
+Available bandwidth.
+
+26.5 Important CCNA Points
+
+Throughput represents actual achieved data transfer.
+
+It is commonly measured in bps, Kbps, Mbps or Gbps.
+
+Throughput is usually lower than or equal to the available bottleneck capacity.
+
+High bandwidth does not guarantee equally high throughput.
+
 ## Lesson Progress Status
 
 <badge color="warning">In Progress — Not Final</badge>
