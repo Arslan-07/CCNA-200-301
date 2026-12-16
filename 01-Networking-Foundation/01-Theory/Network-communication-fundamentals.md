@@ -375,17 +375,4 @@ This document contains only the concepts covered so far in the current learning 
 
 **The lesson is NOT complete.**
 
-### Remaining Work
 
-- Continue studying the remaining Network Communication Fundamentals concepts.
-- Complete the theoretical explanation.
-- Perform a knowledge assessment.
-- Finalize handwritten notes.
-- Prepare professional Microsoft Word notes.
-- Finalize the GitHub Markdown document.
-- Perform related Packet Tracer practical exercises.
-- Verify, troubleshoot, document, and publish the lab.
-
-**Learning Rule:** Do not mark this lesson as completed until all required theory and practical work have been covered and verified.
-
-**Next Session:** Continue Lesson 01 — Network Communication Fundamentals from the next uncovered concept.
