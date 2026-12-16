@@ -1,8 +1,5 @@
 # Lesson 01 — Network Communication Fundamentals
 
-**Course:** Cisco CCNA 200-301  
-**Section:** Network Fundamentals  
-**Status:** In Progress — Not Final  
 **Document Type:** Theory Notes  
 
 ---
