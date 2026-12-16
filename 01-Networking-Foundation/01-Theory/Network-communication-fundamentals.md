@@ -430,6 +430,77 @@ Trailer comes after payload when the protocol uses one.
 Ethernet uses an FCS field for error detection.
 
 Not every protocol uses a trailer.
+---
+15. Ethernet Frame Structure
+
+15.1 What is an Ethernet Frame?
+
+An Ethernet Frame is a Layer 2 Protocol Data Unit (PDU) used to carry data across an Ethernet network.
+
+It contains addressing and control information that helps devices communicate over a local network.
+
+15.2 Ethernet Frame Fields
+
++-------------------------+
+| Destination MAC         | 6 Bytes
++-------------------------+
+| Source MAC              | 6 Bytes
++-------------------------+
+| Type / Length           | 2 Bytes
++-------------------------+
+| Payload                 | Variable
++-------------------------+
+| FCS                     | 4 Bytes
++-------------------------+
+
+15.3 Destination MAC Address
+
+Identifies the intended receiving network interface on the local Ethernet link.
+
+15.4 Source MAC Address
+
+Identifies the network interface that transmitted the frame on the local Ethernet link.
+
+15.5 Type / Length Field
+
+This field identifies the upper-layer protocol or indicates the payload length, depending on the Ethernet format.
+
+For example, EtherType IPv4 is 0x0800.
+
+15.6 Payload
+
+Carries the data received from the upper layer, commonly an IP packet.
+
+15.7 Frame Check Sequence (FCS)
+
+FCS is used for error detection.
+
+Uses a Cyclic Redundancy Check (CRC).
+
+Helps the receiver detect corruption in the received frame.
+
+A frame with an invalid FCS is normally discarded.
+
+FCS detects errors; it does not correct them.
+
+15.8 Preamble and Start Frame Delimiter (SFD)
+
+Preamble and SFD help synchronize the receiver before the Ethernet frame arrives.
+
+They are transmitted before the frame and are not counted as part of the Ethernet frame itself.
+
+15.9 Important CCNA Points
+
+Ethernet operates at OSI Layer 2.
+
+Ethernet frame contains Destination MAC and Source MAC.
+
+Destination MAC appears before Source MAC.
+
+FCS is used for error detection.
+
+Standard Ethernet MAC addresses are 48 bits long.
+
 
 ## Lesson Progress Status
 
