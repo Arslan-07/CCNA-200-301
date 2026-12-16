@@ -964,6 +964,90 @@ A host cannot send an Ethernet frame to a next hop without a usable destination 
 ARP failure can prevent communication with the default gateway.
 
 Troubleshooting should begin with IP configuration and Layer 2 connectivity.
+21. ICMP (Internet Control Message Protocol)
+
+21.1 What is ICMP?
+
+Internet Control Message Protocol (ICMP) is a network-layer supporting protocol used for error reporting and network diagnostics.
+
+It helps network devices communicate information about IP packet delivery problems and reachability.
+
+21.2 Common Uses of ICMP
+
+Reporting certain IP delivery errors.
+
+Testing network reachability.
+
+Diagnosing network paths.
+
+Reporting TTL expiration.
+
+21.3 Ping Command
+
+The ping command uses ICMP Echo Request and Echo Reply messages to test IP reachability.
+
+Example:
+
+ping 192.168.1.1
+
+If the destination responds, the device sends an ICMP Echo Reply.
+
+21.4 Ping Process
+
+PC1                         PC2
+  |                           |
+  |---- Echo Request -------->|
+  |<--- Echo Reply ------------|
+  |                           |
+
+21.5 Traceroute / Tracert
+
+Traceroute tools help identify the Layer 3 hops along a network path.
+
+Windows:
+
+tracert 8.8.8.8
+
+Cisco IOS:
+
+traceroute 8.8.8.8
+
+These tools commonly use TTL-limited probes and ICMP responses to identify hops.
+
+21.6 Common ICMP Messages
+
+ICMP Message
+
+Purpose
+
+Echo Request
+
+Tests reachability
+
+Echo Reply
+
+Responds to an Echo Request
+
+Destination Unreachable
+
+Reports that delivery is not possible
+
+Time Exceeded
+
+Reports that a packet's TTL expired
+
+21.7 Important CCNA Points
+
+ICMP supports IP communication and troubleshooting.
+
+Ping uses ICMP Echo Request and Echo Reply.
+
+Traceroute helps identify network hops.
+
+Routers normally send ICMP Time Exceeded when an IPv4 packet's TTL expires.
+
+ICMP does not provide reliable data delivery like TCP.
+
 
 
 ## Lesson Progress Status
