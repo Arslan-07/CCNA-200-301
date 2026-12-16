@@ -789,6 +789,94 @@ A wrong default gateway can prevent access to remote networks.
 
 A default gateway is not needed for communication between devices on the same subnet.
 
+19. ARP (Address Resolution Protocol)
+
+19.1 What is ARP?
+
+Address Resolution Protocol (ARP) is used in IPv4 networks to discover the MAC address associated with a known IPv4 address on the local network link.
+
+A device needs the destination MAC address before it can send an Ethernet frame to that local next hop.
+
+19.2 Why is ARP Needed?
+
+IP addresses are used for Layer 3 communication, while Ethernet uses MAC addresses at Layer 2.
+
+ARP helps a device discover the MAC address required to deliver an Ethernet frame.
+
+19.3 How ARP Works
+
+Suppose PC1 wants to communicate with PC2 on the same LAN.
+
+PC1 knows:
+
+PC2 IP Address: 192.168.1.20
+
+PC2 MAC Address: Unknown
+
+ARP process:
+
+PC1 checks its ARP cache.
+
+If no valid entry exists, PC1 sends an ARP Request.
+
+The ARP Request is broadcast on the local network.
+
+Devices receive the request.
+
+The device with the requested IPv4 address sends an ARP Reply.
+
+The reply normally contains the requested MAC address and is sent directly to the requester.
+
+PC1 stores the mapping in its ARP cache.
+
+19.4 ARP Request
+
+An ARP Request asks:
+
+"Who has IP address 192.168.1.20? Tell 192.168.1.10."
+
+The request is normally sent as an Ethernet broadcast.
+
+19.5 ARP Reply
+
+The device owning 192.168.1.20 responds with its MAC address.
+
+The ARP Reply is normally unicast to the requesting device.
+
+19.6 ARP Cache
+
+An ARP cache stores recently learned IPv4-to-MAC address mappings.
+
+This reduces the need to send ARP requests repeatedly.
+
+Windows command:
+
+arp -a
+
+This displays the current ARP cache entries.
+
+19.7 ARP Communication Example
+
+PC1                         PC2
+192.168.1.10                192.168.1.20
+    |                           |
+    |------ ARP Request ------->| 
+    |<------ ARP Reply ---------|
+    |                           |
+    +------ Ethernet Data ----->+
+
+19.8 Important CCNA Points
+
+ARP resolves IPv4 addresses to MAC addresses on the local link.
+
+ARP Request is normally broadcast.
+
+ARP Reply is normally unicast.
+
+ARP cache stores learned mappings.
+
+ARP is used with IPv4; IPv6 uses Neighbor Discovery Protocol (NDP) instead.
+
 
 ## Lesson Progress Status
 
