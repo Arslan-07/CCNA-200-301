@@ -1313,6 +1313,67 @@ Physical distance and congestion can increase latency.
 
 Ping commonly reports round-trip time.
 
+25. Bandwidth
+
+25.1 What is Bandwidth?
+
+Bandwidth is the maximum theoretical data-carrying capacity of a network connection.
+
+It describes how much data a connection can carry per unit of time.
+
+25.2 Bandwidth Units
+
+Common units:
+
+Kbps — Kilobits per second.
+
+Mbps — Megabits per second.
+
+Gbps — Gigabits per second.
+
+25.3 Bandwidth Example
+
+Suppose a network connection has:
+
+100 Mbps Bandwidth
+
+This means the connection has a theoretical capacity of 100 megabits per second under the specified conditions.
+
+25.4 Bandwidth Analogy
+
+Think of a road:
+
+Narrow road = Lower capacity.
+
+Wide road = Higher capacity.
+
+Similarly, a higher-bandwidth connection can carry more data per second.
+
+25.5 Factors Affecting Actual Performance
+
+Actual data transfer can be lower than the available bandwidth because of:
+
+Network congestion.
+
+Packet loss.
+
+Latency.
+
+Protocol overhead.
+
+Server limitations.
+
+Device performance.
+
+25.6 Important CCNA Points
+
+Bandwidth describes network capacity.
+
+Common units are Kbps, Mbps and Gbps.
+
+Bandwidth is not the same as actual throughput.
+
+Higher bandwidth does not automatically guarantee lower latency.
 
 ## Lesson Progress Status
 
