@@ -4,7 +4,6 @@
 **Section:** Network Fundamentals  
 **Status:** In Progress — Not Final  
 **Document Type:** Theory Notes  
-**Progress:** Partially Covered — Learning Continues
 
 ---
 
