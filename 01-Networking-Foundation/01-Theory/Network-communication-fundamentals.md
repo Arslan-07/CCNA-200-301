@@ -501,7 +501,99 @@ FCS is used for error detection.
 
 Standard Ethernet MAC addresses are 48 bits long.
 
+16. Source MAC vs Destination MAC
 
+16.1 Source MAC Address
+
+Source MAC Address identifies the network interface that transmitted the Ethernet frame on the local network segment.
+
+Example:
+
+AA:AA:AA:AA:AA:AA
+
+16.2 Destination MAC Address
+
+Destination MAC Address identifies the intended receiving network interface on the local network segment.
+
+Example:
+
+BB:BB:BB:BB:BB:BB
+
+16.3 Difference Between Source and Destination MAC
+
+Feature
+
+Source MAC
+
+Destination MAC
+
+Purpose
+
+Identifies sender
+
+Identifies intended receiver
+
+Position
+
+Second MAC field
+
+First MAC field
+
+Length
+
+48 bits
+
+48 bits
+
+Example
+
+AA:AA:AA:AA:AA:AA
+
+BB:BB:BB:BB:BB:BB
+
+16.4 MAC Address Position in Ethernet Frame
+
++-------------------------+
+| Destination MAC         |
++-------------------------+
+| Source MAC              |
++-------------------------+
+| Type / Length           |
++-------------------------+
+| Payload                 |
++-------------------------+
+| FCS                     |
++-------------------------+
+
+16.5 Same Network Example
+
+PC1 sends data to PC2 on the same local network.
+
+Source MAC: PC1's MAC address.
+
+Destination MAC: PC2's MAC address.
+
+The switch uses the Destination MAC address to forward the frame toward the correct port.
+
+16.6 Different Network Example
+
+PC1 wants to communicate with a device on another network.
+
+Source MAC: PC1's MAC address.
+
+Destination MAC: Default Gateway's local-interface MAC address.
+
+The router receives the frame and forwards the IP packet using a new Layer 2 frame.
+
+16.7 Important CCNA Points
+
+Destination MAC comes before Source MAC in an Ethernet header.
+
+Both standard Ethernet MAC addresses are 48 bits.
+
+Switches use Destination MAC addresses for frame forwarding.
+
+MAC addresses normally change at each routed Ethernet hop.
 ## Lesson Progress Status
 
 <badge color="warning">In Progress — Not Final</badge>
