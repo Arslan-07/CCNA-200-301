@@ -1103,6 +1103,82 @@ When TTL reaches zero, the packet is discarded.
 
 ICMP Time Exceeded is normally generated when TTL expires.
 
+23. Packet Loss
+
+23.1 What is Packet Loss?
+
+Packet Loss occurs when packets transmitted across a network fail to reach their intended destination.
+
+It is normally expressed as a percentage.
+
+23.2 Common Causes
+
+Network congestion.
+
+Faulty cables.
+
+Damaged network interfaces.
+
+Wireless interference.
+
+Router or switch problems.
+
+Incorrect network configuration.
+
+Overloaded network devices.
+
+23.3 Packet Loss Example
+
+Suppose a computer sends 10 packets.
+
+Sent: 10
+
+Received: 8
+
+Lost: 2
+
+Packet Loss Percentage:
+
+Packet Loss = (Lost Packets / Total Sent Packets) × 100
+
+Packet Loss = (2 / 10) × 100
+
+Packet Loss = 20%
+
+23.4 Ping Example
+
+Packets: Sent = 4, Received = 3, Lost = 1 (25% loss)
+
+This indicates that one out of four test packets did not receive a reply.
+
+23.5 Effects of Packet Loss
+
+Slow downloads.
+
+Interrupted video calls.
+
+Audio and video distortion.
+
+Poor online gaming experience.
+
+Retransmissions with protocols such as TCP.
+
+23.6 Troubleshooting Commands
+
+ping 8.8.8.8
+tracert 8.8.8.8
+
+23.7 Important CCNA Points
+
+Packet loss means packets fail to reach their destination.
+
+It is measured as a percentage.
+
+Congestion and physical problems are common causes.
+
+Packet loss can affect application performance.
+
+Successful ping tests do not guarantee that every network service is working correctly.
 
 ## Lesson Progress Status
 
