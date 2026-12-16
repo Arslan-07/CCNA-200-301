@@ -877,6 +877,94 @@ ARP cache stores learned mappings.
 
 ARP is used with IPv4; IPv6 uses Neighbor Discovery Protocol (NDP) instead.
 
+20. What Happens When ARP Fails?
+
+20.1 ARP Failure
+
+ARP failure occurs when a device cannot obtain the MAC address associated with the required local IPv4 address.
+
+Without the required MAC address, the device cannot build the Ethernet frame for that next hop.
+
+20.2 Example
+
+PC1 wants to communicate outside its local network.
+
+Its default gateway is:
+
+192.168.1.1
+
+PC1 sends an ARP Request to discover the gateway's MAC address, but no valid ARP Reply arrives.
+
+As a result, PC1 cannot deliver the Ethernet frame to the gateway.
+
+20.3 Possible Causes of ARP Failure
+
+Router interface is down.
+
+Incorrect IP address configuration.
+
+Incorrect subnet mask.
+
+Wrong default gateway.
+
+Faulty network cable.
+
+Switch port is down.
+
+Incorrect VLAN assignment.
+
+Network device is powered off.
+
+Layer 2 connectivity problem.
+
+20.4 Symptoms
+
+Cannot communicate with the local next hop.
+
+Cannot reach remote networks through the gateway.
+
+ARP cache may show an incomplete or unresolved entry.
+
+Ping to the gateway may fail.
+
+20.5 Troubleshooting Commands
+
+Windows:
+
+ipconfig /all
+arp -a
+ping 192.168.1.1
+
+Cisco IOS:
+
+show ip interface brief
+show interfaces
+show vlan brief
+
+20.6 Troubleshooting Approach
+
+Check the device's IP address.
+
+Verify subnet mask and default gateway.
+
+Check physical connectivity.
+
+Verify switch port status and VLAN.
+
+Check router interface status.
+
+Check ARP entries again.
+
+20.7 Important CCNA Points
+
+ARP failure prevents MAC address resolution for the required IPv4 next hop.
+
+A host cannot send an Ethernet frame to a next hop without a usable destination MAC address.
+
+ARP failure can prevent communication with the default gateway.
+
+Troubleshooting should begin with IP configuration and Layer 2 connectivity.
+
 
 ## Lesson Progress Status
 
