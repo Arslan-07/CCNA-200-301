@@ -594,6 +594,146 @@ Both standard Ethernet MAC addresses are 48 bits.
 Switches use Destination MAC addresses for frame forwarding.
 
 MAC addresses normally change at each routed Ethernet hop.
+17. Ethernet Communication — Same Network vs Different Network
+
+17.1 Communication Within the Same Network
+
+When two devices belong to the same IP subnet, they can communicate directly through the local network.
+
+Example:
+
+Device
+
+IP Address
+
+Subnet Mask
+
+PC1
+
+192.168.1.10
+
+255.255.255.0
+
+PC2
+
+192.168.1.20
+
+255.255.255.0
+
+Both devices belong to 192.168.1.0/24.
+
+Communication process:
+
+PC1 checks whether PC2 is in the same subnet.
+
+PC1 determines that PC2 is local.
+
+PC1 uses ARP to learn PC2's MAC address if it is not already in its ARP cache.
+
+PC1 creates an Ethernet frame.
+
+The frame is sent through the switch to PC2.
+
+Frame addressing:
+
+Source MAC: PC1's MAC.
+
+Destination MAC: PC2's MAC.
+
+17.2 Communication Between Different Networks
+
+When two devices belong to different IP networks, communication requires a router or another Layer 3 forwarding device.
+
+Example:
+
+Device
+
+IP Address
+
+Subnet Mask
+
+PC1
+
+192.168.1.10
+
+255.255.255.0
+
+Router Gateway
+
+192.168.1.1
+
+255.255.255.0
+
+PC2
+
+192.168.2.20
+
+255.255.255.0
+
+PC1 and PC2 belong to different networks.
+
+Communication process:
+
+PC1 checks the destination IP address.
+
+PC1 determines that the destination is on another network.
+
+PC1 identifies its default gateway.
+
+PC1 uses ARP to learn the gateway's local-interface MAC address if necessary.
+
+PC1 sends an Ethernet frame to the router.
+
+The router examines the destination IP address and its routing table.
+
+The router forwards the packet using a new Layer 2 frame on the outgoing network.
+
+17.3 MAC Address Changes During Routing
+
+At each routed Ethernet hop, the router creates a new Ethernet frame.
+
+Example:
+
+Field
+
+First Link
+
+Next Link
+
+Source MAC
+
+PC1's MAC
+
+Router's outgoing-interface MAC
+
+Destination MAC
+
+Router's local-interface MAC
+
+Next-hop device's MAC
+
+In ordinary routing:
+
+Source IP normally remains unchanged.
+
+Destination IP normally remains unchanged.
+
+Source and Destination MAC addresses change at each Layer 2 hop.
+
+NAT and other network functions can modify IP addresses.
+
+17.4 Important CCNA Points
+
+Same subnet communication normally uses the destination device's MAC address.
+
+Different subnet communication uses the default gateway's local-interface MAC address for the first hop.
+
+Switches forward Ethernet frames.
+
+Routers forward IP packets between networks.
+
+Routers create new Layer 2 frames for outgoing links.
+
 ## Lesson Progress Status
 
 <badge color="warning">In Progress — Not Final</badge>
