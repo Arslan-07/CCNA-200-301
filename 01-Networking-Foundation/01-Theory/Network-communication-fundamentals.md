@@ -1180,6 +1180,140 @@ Packet loss can affect application performance.
 
 Successful ping tests do not guarantee that every network service is working correctly.
 
+23. Packet Loss
+
+23.1 What is Packet Loss?
+
+Packet Loss occurs when packets transmitted across a network fail to reach their intended destination.
+
+It is normally expressed as a percentage.
+
+23.2 Common Causes
+
+Network congestion.
+
+Faulty cables.
+
+Damaged network interfaces.
+
+Wireless interference.
+
+Router or switch problems.
+
+Incorrect network configuration.
+
+Overloaded network devices.
+
+23.3 Packet Loss Example
+
+Suppose a computer sends 10 packets.
+
+Sent: 10
+
+Received: 8
+
+Lost: 2
+
+Packet Loss Percentage:
+
+Packet Loss = (Lost Packets / Total Sent Packets) × 100
+
+Packet Loss = (2 / 10) × 100
+
+Packet Loss = 20%
+
+23.4 Ping Example
+
+Packets: Sent = 4, Received = 3, Lost = 1 (25% loss)
+
+This indicates that one out of four test packets did not receive a reply.
+
+23.5 Effects of Packet Loss
+
+Slow downloads.
+
+Interrupted video calls.
+
+Audio and video distortion.
+
+Poor online gaming experience.
+
+Retransmissions with protocols such as TCP.
+
+23.6 Troubleshooting Commands
+
+ping 8.8.8.8
+tracert 8.8.8.8
+
+23.7 Important CCNA Points
+
+Packet loss means packets fail to reach their destination.
+
+It is measured as a percentage.
+
+Congestion and physical problems are common causes.
+
+Packet loss can affect application performance.
+
+Successful ping tests do not guarantee that every network service is working correctly.
+
+24. Latency (Network Delay)
+
+24.1 What is Latency?
+
+Latency is the time taken for data to travel from a source to a destination.
+
+It is commonly measured in milliseconds (ms).
+
+24.2 Latency Example
+
+Suppose PC1 sends a ping to a server.
+
+The response time is:
+
+25 ms
+
+This represents the measured round-trip time (RTT) for that ping, not just one-way delay.
+
+24.3 Factors Affecting Latency
+
+Physical distance.
+
+Network congestion.
+
+Router and switch processing.
+
+Transmission medium.
+
+Number of network hops.
+
+Propagation delay.
+
+24.4 Latency and Ping
+
+Example:
+
+Reply from 8.8.8.8: time=25ms
+
+The time=25ms value represents the measured round-trip time.
+
+24.5 High vs Low Latency
+
+Low latency: Data receives a response quickly.
+
+High latency: Data takes longer to travel and receive a response.
+
+24.6 Important CCNA Points
+
+Latency is measured in milliseconds.
+
+High latency can affect real-time applications.
+
+Physical distance and congestion can increase latency.
+
+Ping commonly reports round-trip time.
+
+
 ## Lesson Progress Status
 
 <badge color="warning">In Progress — Not Final</badge>
