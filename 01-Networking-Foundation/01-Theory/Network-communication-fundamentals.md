@@ -1048,6 +1048,60 @@ Routers normally send ICMP Time Exceeded when an IPv4 packet's TTL expires.
 
 ICMP does not provide reliable data delivery like TCP.
 
+22. TTL (Time to Live)
+
+22.1 What is TTL?
+
+Time to Live (TTL) is an IPv4 header field that limits how many router hops a packet can pass through.
+
+Each router decreases the TTL value by at least one before forwarding the packet.
+
+22.2 Why is TTL Important?
+
+TTL prevents IP packets from circulating indefinitely in the network, especially during routing loops.
+
+22.3 How TTL Works
+
+Suppose a packet starts with TTL 64.
+
+Source          Router 1        Router 2        Router 3
+TTL 64    --->  TTL 63   --->   TTL 62   --->   TTL 61
+
+Each router decreases the TTL.
+
+When TTL reaches zero, the router discards the packet and normally sends an ICMP Time Exceeded message to the source.
+
+22.4 TTL Example
+
+Initial TTL = 64
+
+Number of routers crossed = 5
+
+Remaining TTL = 64 - 5 = 59
+
+22.5 TTL and Traceroute
+
+Traceroute uses probes with increasing TTL values to discover routers along a network path.
+
+For example:
+
+TTL 1 reveals the first hop.
+
+TTL 2 reveals the second hop.
+
+TTL 3 reveals the third hop.
+
+22.6 Important CCNA Points
+
+TTL is part of the IPv4 header.
+
+Routers decrease TTL during forwarding.
+
+TTL prevents packets from circulating indefinitely.
+
+When TTL reaches zero, the packet is discarded.
+
+ICMP Time Exceeded is normally generated when TTL expires.
 
 
 ## Lesson Progress Status
