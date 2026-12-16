@@ -1451,6 +1451,92 @@ Throughput is usually lower than or equal to the available bottleneck capacity.
 
 High bandwidth does not guarantee equally high throughput.
 
+27. Goodput
+
+27.1 What is Goodput?
+
+Goodput is the amount of useful application data successfully delivered to the destination per unit of time.
+
+It excludes protocol overhead and data that does not contribute to useful application delivery, such as retransmitted data.
+
+27.2 Goodput Example
+
+Suppose a network connection transfers data at:
+
+Throughput: 80 Mbps
+
+Protocol overhead and retransmission impact: 10 Mbps
+
+Useful application data delivered:
+
+Goodput = 70 Mbps
+
+This is a simplified example to demonstrate the difference.
+
+27.3 Bandwidth vs Throughput vs Goodput
+
+Feature
+
+Bandwidth
+
+Throughput
+
+Goodput
+
+Meaning
+
+Maximum theoretical capacity
+
+Actual data transfer rate
+
+Useful application data rate
+
+Includes protocol overhead
+
+Capacity, not actual traffic
+
+Yes
+
+No
+
+Includes retransmitted data
+
+Not applicable
+
+Can include it
+
+No
+
+Example
+
+100 Mbps
+
+80 Mbps
+
+70 Mbps
+
+27.4 Simple Explanation
+
+Bandwidth: How much capacity is available.
+
+Throughput: How much data is actually transferred.
+
+Goodput: How much useful application data reaches the destination.
+
+27.5 Important CCNA Points
+
+Goodput measures useful application-level data delivery.
+
+Goodput excludes protocol overhead.
+
+Goodput excludes retransmitted data.
+
+Goodput is generally less than or equal to throughput.
+
+Efficient network communication aims to improve useful data delivery.
+
+
+
 ## Lesson Progress Status
 
 <badge color="warning">In Progress — Not Final</badge>
