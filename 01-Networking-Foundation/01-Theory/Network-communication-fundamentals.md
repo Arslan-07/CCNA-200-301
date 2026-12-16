@@ -734,6 +734,62 @@ Routers forward IP packets between networks.
 
 Routers create new Layer 2 frames for outgoing links.
 
+18. Default Gateway
+
+18.1 What is a Default Gateway?
+
+A Default Gateway is the IP address of a router interface (or another Layer 3 forwarding device) that a host uses to send traffic outside its local IP subnet.
+
+In most basic LAN environments, the default gateway is the router interface connected to the local network.
+
+18.2 Example
+
+Device
+
+IP Address
+
+PC1
+
+192.168.1.10
+
+Subnet Mask
+
+255.255.255.0
+
+Default Gateway
+
+192.168.1.1
+
+Here, 192.168.1.1 is the default gateway.
+
+18.3 How Does It Work?
+
+When PC1 communicates:
+
+With a device in its own subnet: it sends the frame directly to that device's MAC address.
+
+With a device in another subnet: it sends the frame to the default gateway's MAC address.
+
+18.4 Communication Diagram
+
+PC1                    Router                    Remote Network
+192.168.1.10           192.168.1.1               192.168.2.0/24
+   |                       |
+   +-------- Switch -------+
+                           |
+                           +----------------------> Remote Network
+
+18.5 Important Points
+
+A default gateway allows communication outside the local subnet.
+
+It is normally configured with an IP address in the same subnet as the host.
+
+A wrong default gateway can prevent access to remote networks.
+
+A default gateway is not needed for communication between devices on the same subnet.
+
+
 ## Lesson Progress Status
 
 <badge color="warning">In Progress — Not Final</badge>
