@@ -1,0 +1,249 @@
+## 1. Introduction to Network Communication
+
+Network communication is the process of exchanging data between two or more devices through a network using communication protocols.
+
+### Why Network Communication Is Important
+
+Network communication allows devices to:
+
+- Share files and information.
+- Access the Internet.
+- Share printers and other resources.
+- Send emails and messages.
+- Access servers and applications.
+- Make voice and video calls.
+
+## 2. Basic Components of Network Communication
+
+The main components are:
+
+| Component | Description |
+|---|---|
+| Sender | Device that sends the data. |
+| Receiver | Device that receives the data. |
+| Message | Information being transmitted. |
+| Transmission Medium | Path through which data travels. |
+| Protocol | Rules that control communication between devices. |
+
+### Basic Communication Process
+
+1. Sender creates data.
+2. Sender prepares the data for transmission.
+3. Data travels through the network.
+4. Receiver receives the data.
+5. Receiver processes the data.
+
+## 3. Communication Direction Types
+
+Communication direction describes how devices send and receive information.
+
+### 3.1 Simplex
+
+Simplex communication allows data to travel in only one direction.
+
+**Example:** Traditional television broadcasting.
+
+### 3.2 Half-Duplex
+
+Half-duplex allows communication in both directions, but only one direction at a time.
+
+**Example:** Walkie-talkie.
+
+### 3.3 Full-Duplex
+
+Full-duplex allows devices to send and receive data simultaneously.
+
+**Example:** Telephone conversation.
+
+| Type | Communication | Example |
+|---|---|---|
+| Simplex | One-way | Traditional TV broadcast |
+| Half-Duplex | Both directions, one at a time | Walkie-talkie |
+| Full-Duplex | Both directions simultaneously | Telephone |
+
+## 4. Characteristics of Effective Communication
+
+These are important characteristics used to understand network communication quality.
+
+| Characteristic | Description |
+|---|---|
+| Delivery | Data should reach the correct destination. |
+| Accuracy | Data should arrive without errors. |
+| Timeliness | Data should arrive when required. |
+| Jitter | Variation in packet arrival time. |
+
+**Important:** These characteristics describe desirable communication quality. They do not mean every network protocol guarantees all four.
+
+## 5. Network Communication Protocols
+
+A protocol is a set of rules that controls how devices communicate and exchange data.
+
+Some important network protocols include:
+
+| Protocol | Purpose |
+|---|---|
+| HTTP | Web communication. |
+| HTTPS | Secure web communication. |
+| TCP | Reliable, connection-oriented data transport. |
+| UDP | Connectionless data transport. |
+| IP | Logical addressing and routing. |
+| DNS | Converts domain names into IP addresses. |
+| DHCP | Automatically provides IP configuration to devices. |
+
+**Important:** These protocols operate at different layers of the TCP/IP model and OSI model.
+
+## 6. Data Communication Methods
+
+Data can be sent to one device, all devices in a broadcast domain, or a selected group.
+
+### 6.1 Unicast
+
+Unicast is one-to-one communication.
+
+One sender sends data to one specific receiver.
+
+**Example:** PC1 sends data to PC2.
+
+```text
+PC1 ───────────► PC2
+      Unicast
+```
+
+### 6.2 Broadcast
+
+Broadcast is one-to-all communication within a particular broadcast domain.
+
+One sender sends data to all devices in that broadcast domain.
+
+**Example:** An ARP Request is normally sent as a broadcast on an Ethernet LAN.
+
+```text
+             ┌──► PC1
+             │
+Sender ──────┼──► PC2
+             │
+             └──► PC3
+                  Broadcast
+```
+
+### 6.3 Multicast
+
+Multicast is one-to-group communication.
+
+One sender sends data to a specific group of interested receivers.
+
+**Example:** A live video stream delivered to a group of subscribed users.
+
+```text
+             ┌──► PC1 (Group Member)
+             │
+Sender ──────┼──► PC2 (Not a Member)
+             │
+             └──► PC3 (Group Member)
+                  Multicast
+```
+
+### Comparison
+
+| Type | Communication | Destination |
+|---|---|---|
+| Unicast | One-to-One | One specific device |
+| Broadcast | One-to-All | All devices in a broadcast domain |
+| Multicast | One-to-Group | Selected group of devices |
+
+## 7. Network Communication Models
+
+Two common communication models are Client-Server and Peer-to-Peer.
+
+### 7.1 Client-Server Model
+
+In this model, a client requests a service or resource, and a server provides it.
+
+**Example:** A web browser requests a webpage from a web server.
+
+```text
+       Request
+Client ──────────► Server
+
+       Response
+Client ◄────────── Server
+```
+
+- Client: Requests services.
+- Server: Provides services or resources.
+
+### 7.2 Peer-to-Peer (P2P) Model
+
+In a Peer-to-Peer network, devices can communicate directly and share resources. A device can act as both a client and a server.
+
+**Example:** Two computers sharing files with each other.
+
+```text
+PC1 ◄────────► PC2
+    File Sharing
+```
+
+### Comparison
+
+| Client-Server | Peer-to-Peer |
+|---|---|
+| Uses a server to provide services. | Devices can share resources directly. |
+| Client requests services. | Devices can act as clients and servers. |
+| Common example: Web applications. | Common example: Direct file sharing. |
+
+## 8. Network Interface Card (NIC)
+
+NIC stands for **Network Interface Card**.
+
+A NIC is a hardware component that allows a device to connect to a network and send or receive data.
+
+### Functions of NIC
+
+1. Provides network connectivity.
+2. Sends and receives network data.
+3. Has a MAC address.
+4. Supports wired or wireless network connectivity.
+
+### Types of NIC
+
+**Ethernet NIC:** Provides a wired network connection.
+
+**Wireless NIC:** Provides a wireless network connection, such as Wi-Fi.
+
+## 11. Transmission Media
+
+Transmission media is the path through which data travels from one device to another.
+
+There are two main categories.
+
+### 11.1 Guided Media (Wired)
+
+Data travels through a physical cable.
+
+Types:
+
+- Twisted Pair Cable
+- Coaxial Cable
+- Fiber Optic Cable
+
+### 11.2 Unguided Media (Wireless)
+
+Data travels through the air using electromagnetic waves.
+
+Examples:
+
+- Wi-Fi
+- Radio Waves
+- Microwave
+- Satellite Communication
+
+### Fiber Optic Cable
+
+Fiber optic cable transmits data using light signals.
+
+Important characteristics:
+
+- Uses light instead of electrical signals.
+- Supports high data transmission speeds.
+- Suitable for long-distance communication.
+- Less affected by electromagnetic interference (EMI).
