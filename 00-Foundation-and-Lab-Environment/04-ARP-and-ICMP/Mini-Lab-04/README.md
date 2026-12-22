@@ -1,446 +1,344 @@
-# Mini-Lab-04 — ARP and ICMP: Theory, Packet Analysis & Practical Implementation
+# Mini-Lab-04: ARP and ICMP Packet Analysis
 
-## Table of Contents
+## CCNA 200-301 | Foundation and Lab Environment
 
-- [Introduction](#1-introduction)
-- [Part 1 — Theoretical Foundation](#2-part-1--theoretical-foundation)
-  - [ARP Fundamentals](#21-arp-fundamentals)
-  - [How ARP Works](#22-how-arp-works)
-  - [ARP Request vs ARP Reply](#23-arp-request-vs-arp-reply)
-  - [Broadcast vs Unicast](#24-broadcast-vs-unicast)
-  - [ARP Cache](#25-arp-cache)
-  - [ARP Cache vs Switch MAC Address Table](#26-arp-cache-vs-switch-mac-address-table)
-  - [ARP and Different Networks](#27-arp-and-different-networks)
-  - [ICMP Fundamentals](#28-icmp-fundamentals)
-  - [ICMP Message Types and Codes](#29-icmp-message-types-and-codes)
-  - [Ping and Network Troubleshooting](#210-ping-and-network-troubleshooting)
-  - [ARP and ICMP Encapsulation](#211-arp-and-icmp-encapsulation)
-  - [Complete ARP and ICMP Communication Flow](#212-complete-arp-and-icmp-communication-flow)
-- [Part 2 — Practical Implementation](#3-part-2--practical-implementation)
-  - [Lab Objectives](#31-lab-objectives)
-  - [Network Topology](#32-network-topology)
-  - [IP and MAC Configuration](#33-ip-and-mac-configuration)
-  - [Connectivity Testing](#34-connectivity-testing)
-  - [ARP Cache Inspection](#35-arp-cache-inspection)
-  - [Switch MAC Address Table](#36-switch-mac-address-table)
-  - [Clearing ARP Cache](#37-clearing-arp-cache)
-  - [ARP Request Analysis](#38-arp-request-analysis)
-  - [Switch Broadcast Flooding](#39-switch-broadcast-flooding)
-  - [ARP Reply Analysis](#310-arp-reply-analysis)
-  - [ICMP Packet Analysis](#311-icmp-packet-analysis)
-  - [ARP Cache After Resolution](#312-arp-cache-after-resolution)
-  - [ARP Cache Hit Experiment](#313-arp-cache-hit-experiment)
-  - [Commands Reference](#314-commands-reference)
-  - [Final Observations](#315-final-observations)
-  - [Learning Outcomes](#316-learning-outcomes)
-  - [Lab Conclusion](#317-lab-conclusion)
+This mini-lab explores how ARP (Address Resolution Protocol) and ICMP (Internet Control Message Protocol) work together during IPv4 communication in a local area network.
+
+The lab was performed in Cisco Packet Tracer using four PCs connected to a Cisco 2960 Layer 2 switch. We configured IPv4 addresses, verified connectivity, inspected ARP caches, examined the switch MAC address table, cleared ARP entries, and analyzed ARP and ICMP packets through Packet Tracer Simulation Mode.
+
+This README is divided into two main parts:
+
+- **Part 1 – Theoretical Foundation:** The networking concepts covered before the practical lab.
+- **Part 2 – Practical Implementation:** The actual topology, configuration, commands, outputs, and packet observations from Mini-Lab-04.
 
 ---
 
-# 1. Introduction
+# Part 1 – Theoretical Foundation
 
-The Address Resolution Protocol (ARP) and Internet Control Message Protocol (ICMP) are important components of IPv4 networking.
+## 1. Introduction to ARP
 
-ARP helps a device discover the MAC address associated with an IPv4 address on a local network. ICMP provides network-layer control and diagnostic messages, including the Echo Request and Echo Reply messages used by the `ping` command.
+ARP stands for Address Resolution Protocol.
 
-In this mini-lab, we first study the theoretical concepts behind ARP and ICMP and then verify their behavior through practical experiments in Cisco Packet Tracer.
+Its primary purpose in an IPv4 Ethernet network is to discover the MAC address associated with a known IPv4 address.
 
-The practical work includes:
+An IPv4 device needs a destination MAC address to construct an Ethernet frame for communication on its local network.
 
-- Configuring four PCs in the same IPv4 subnet.
-- Testing connectivity using ICMP.
-- Inspecting ARP cache entries.
-- Examining the switch MAC address table.
-- Clearing the ARP cache and generating a fresh ARP Request.
-- Observing broadcast flooding on a Layer 2 switch.
-- Inspecting ARP Request and Reply packets.
-- Analyzing ICMP Echo Request and Echo Reply packets.
-- Verifying communication using an existing ARP cache entry.
-
-# 2. Part 1 — Theoretical Foundation
-
-This section covers the concepts studied before performing the practical lab.
-
-## 2.1 ARP Fundamentals
-
-**ARP (Address Resolution Protocol)** is used in IPv4 networks to discover the MAC address associated with a known IPv4 address on the local network.
-
-A device needs both IP and MAC addressing information to deliver an IPv4 packet over an Ethernet network.
-
-- IP address identifies the network-layer source and destination.
-- MAC address identifies the local Ethernet frame's source and destination interfaces.
-
-### Why Do We Need ARP?
-
-Suppose PC0 wants to communicate with PC1.
+For example, suppose PC0 wants to communicate with PC1:
 
 | Device | IPv4 Address | MAC Address |
 |---|---|---|
 | PC0 | 192.168.40.40 | 0010.1113.5004 |
 | PC1 | 192.168.40.41 | 000C.CF91.9BED |
 
-PC0 knows PC1's IPv4 address but does not initially know its MAC address.
+PC0 knows PC1's IPv4 address, but it may not know PC1's MAC address.
 
-ARP resolves this information:
+If the required mapping is not already available in its ARP cache, PC0 uses ARP to discover it.
 
-`192.168.40.41 → 000C.CF91.9BED`
+**ARP mapping:**
 
-Once the MAC address is known, PC0 can construct an Ethernet frame addressed to PC1.
+`IPv4 Address → MAC Address`
 
-### Important Points
+ARP is used to resolve IPv4 addresses to MAC addresses on the local network. It is not used to discover a remote host's MAC address across a router.
 
-- ARP is associated with IPv4 address resolution.
-- ARP Requests are normally broadcast.
-- ARP Replies are normally unicast.
-- ARP maintains IP-to-MAC mappings in an ARP cache.
-- ARP is not carried inside an IPv4 packet.
-- Ethernet uses EtherType `0x0806` to identify ARP.
+## 2. ARP Request and ARP Reply
 
-## 2.2 How ARP Works
+ARP resolution normally involves two messages.
 
-ARP resolution normally follows these steps:
+### 2.1 ARP Request
 
-1. A device checks its ARP cache for the destination IPv4 address.
-2. If a valid entry exists, it uses the stored MAC address.
-3. If no valid entry exists, it generates an ARP Request.
-4. The ARP Request is sent as an Ethernet broadcast.
-5. Devices in the same broadcast domain receive the request.
-6. The device with the matching target IPv4 address generates an ARP Reply.
-7. The requesting device learns the sender's MAC address and stores the mapping in its ARP cache.
+An ARP Request asks which device owns a particular IPv4 address.
 
-### Example
+The requesting device sends an Ethernet broadcast frame because it does not yet know the destination MAC address.
 
-PC0 wants to communicate with PC1:
+Important characteristics:
 
-```text
-PC0: 192.168.40.40
-PC1: 192.168.40.41
-```
+- ARP Opcode: `1`
+- Ethernet Destination MAC: `FFFF.FFFF.FFFF`
+- Target MAC field: commonly `0000.0000.0000` when unknown
+- Purpose: Discover the MAC address associated with a target IPv4 address.
 
-PC0 broadcasts an ARP Request:
+### 2.2 ARP Reply
 
-"Who has 192.168.40.41? Tell 192.168.40.40."
+The device that owns the requested IPv4 address responds with its MAC address.
 
-PC1 responds:
+Important characteristics:
 
-"192.168.40.41 is at 000C.CF91.9BED."
+- ARP Opcode: `2`
+- Ethernet Destination MAC: normally the requester's unicast MAC address
+- Purpose: Inform the requester of the corresponding MAC address.
 
-PC0 can now use PC1's MAC address.
-
-## 2.3 ARP Request vs ARP Reply
+### ARP Request vs ARP Reply
 
 | Feature | ARP Request | ARP Reply |
 |---|---|---|
-| Purpose | Discover a MAC address | Provide the MAC address |
 | Opcode | 1 | 2 |
-| Ethernet Destination | Broadcast | Normally Unicast |
-| Target MAC | Unknown, commonly zeros | Requester's MAC |
-| Sender | Device requesting resolution | Device owning target IP |
+| Ethernet destination | Broadcast | Usually unicast |
+| Target MAC in request/reply | Unknown in a normal request | Requester's MAC in normal reply |
+| Purpose | Ask for a MAC address | Provide a MAC address |
 
-### ARP Request Example
+## 3. ARP Packet Fields
 
-| Field | Value |
+ARP contains several important fields.
+
+| Field | Description |
 |---|---|
-| Sender IP | 192.168.40.40 |
-| Sender MAC | 0010.1113.5004 |
-| Target IP | 192.168.40.41 |
-| Target MAC | 0000.0000.0000 |
-| Ethernet Destination | FFFF.FFFF.FFFF |
+| Hardware Type | Identifies the hardware network type |
+| Protocol Type | Identifies the protocol address type |
+| Hardware Address Length | Length of the hardware address |
+| Protocol Address Length | Length of the protocol address |
+| Opcode | Identifies Request or Reply |
+| Sender MAC Address | MAC address of the sender |
+| Sender IP Address | IPv4 address of the sender |
+| Target MAC Address | MAC address of the target, if known |
+| Target IP Address | IPv4 address being resolved |
 
-### ARP Reply Example
+Common Ethernet/IPv4 ARP values:
 
-| Field | Value |
-|---|---|
-| Sender IP | 192.168.40.41 |
-| Sender MAC | 000C.CF91.9BED |
-| Target IP | 192.168.40.40 |
-| Target MAC | 0010.1113.5004 |
-| Ethernet Destination | 0010.1113.5004 |
+| Field | Value | Meaning |
+|---|---|---|
+| Hardware Type | `0x0001` | Ethernet |
+| Protocol Type | `0x0800` | IPv4 |
+| Hardware Address Length | `0x06` | 6 bytes |
+| Protocol Address Length | `0x04` | 4 bytes |
+| Opcode | `0x0001` | ARP Request |
+| Opcode | `0x0002` | ARP Reply |
 
-## 2.4 Broadcast vs Unicast
+ARP is directly encapsulated in an Ethernet frame. It is not carried inside an IPv4 packet.
 
-### Broadcast
+The Ethernet EtherType for ARP is `0x0806`.
 
-Broadcast means sending a frame to all eligible devices within the same Layer 2 broadcast domain.
+## 4. Broadcast and Unicast
 
-Ethernet broadcast MAC:
+### 4.1 Broadcast
+
+A broadcast frame is addressed to all devices in the relevant Layer 2 broadcast domain.
+
+The standard Ethernet broadcast MAC address is:
 
 `FF:FF:FF:FF:FF:FF`
 
-Example: ARP Request.
+An ARP Request is a common example of Ethernet broadcast traffic.
 
-A Layer 2 switch forwards broadcast frames through eligible ports in the same VLAN, excluding the incoming port.
+A Layer 2 switch forwards a broadcast frame through eligible ports in the same VLAN, excluding the port on which the frame arrived.
 
-Routers do not normally forward Layer 2 Ethernet broadcasts between networks.
+Routers do not normally forward Layer 2 broadcasts between different networks.
 
-### Unicast
+### 4.2 Unicast
 
-Unicast means communication between one sender and one intended receiver.
+Unicast communication is directed toward one specific destination MAC address.
 
-Example: An ARP Reply is normally unicast because the responding device already knows the requester's MAC address.
+An ARP Reply is normally sent as a unicast frame to the original requester.
 
-### Comparison
+An ICMP Echo Request sent after successful ARP resolution is also carried in an Ethernet unicast frame when communicating with a known local destination.
 
-| Feature | Broadcast | Unicast |
-|---|---|---|
-| Destination | All eligible devices in broadcast domain | One destination |
-| Ethernet MAC | FF:FF:FF:FF:FF:FF | Specific destination MAC |
-| Example | ARP Request | ARP Reply |
-| Switch Behavior | Flood within VLAN | Forward to learned destination port, if known |
+## 5. ARP Cache
 
-## 2.5 ARP Cache
+Devices maintain an ARP cache containing recently learned IPv4-to-MAC address mappings.
 
-An ARP cache temporarily stores IPv4-to-MAC address mappings.
+This helps avoid unnecessary ARP resolution for every communication attempt.
 
-This avoids performing a new ARP resolution every time a device communicates with the same local destination.
-
-### View ARP Cache
+Windows and Packet Tracer PC command:
 
 ```cmd
 arp -a
 ```
+
+Displays the ARP cache.
 
 Example:
 
 ```text
 Internet Address      Physical Address      Type
 
-192.168.40.41         000c.cf91.9bed        dynamic
-192.168.40.42         00e0.b041.87b2        dynamic
+192.168.40.41         000c.cf91.9bed         dynamic
 ```
 
-### Clear ARP Cache
+This means that IPv4 address `192.168.40.41` is associated with MAC address `000c.cf91.9bed`.
+
+### Clearing ARP Entries
+
+In the Packet Tracer PC environment used in this lab:
 
 ```cmd
 arp -d
 ```
 
-This command clears ARP cache entries supported by the device's command implementation.
+This command was used to clear the ARP entries.
 
-### Dynamic and Static Entries
+After clearing, running:
 
-| Type | Explanation |
-|---|---|
-| Dynamic | Learned automatically through ARP |
-| Static | Manually configured and not learned through normal dynamic resolution |
+```cmd
+arp -a
+```
 
-Dynamic entries can expire according to the operating system's ARP cache aging behavior.
+can show:
 
-**Important:** ARP cache aging behavior and default timers depend on the operating system and configuration.
+```text
+No ARP Entries Found
+```
 
-## 2.6 ARP Cache vs Switch MAC Address Table
+### Dynamic and Static ARP Entries
 
-These two tables are often confused, but they perform different functions.
+- **Dynamic:** Learned automatically through ARP communication.
+- **Static:** Manually configured and maintained according to the operating system's implementation.
+
+ARP cache aging and entry behavior depend on the operating system and configuration.
+
+## 6. ARP Cache vs Switch MAC Address Table
+
+These two tables are important but serve different purposes.
 
 | Feature | ARP Cache | Switch MAC Address Table |
 |---|---|---|
-| Maintained By | PC or other endpoint | Layer 2 switch |
-| Stores | IPv4-to-MAC mapping | MAC-to-port mapping |
-| Purpose | Discover destination MAC | Forward Ethernet frames |
-| Example | 192.168.40.41 → 000C.CF91.9BED | 000C.CF91.9BED → Fa0/2 |
-| Commands | `arp -a` | `show mac address-table` |
+| Main purpose | Resolve IPv4 to MAC | Associate MAC with switch port |
+| Mapping | IP → MAC | MAC → Port |
+| Maintained by | End devices | Switch |
+| Example command | `arp -a` | `show mac address-table` |
+| Information learned from | ARP resolution | Source MAC addresses of received frames |
 
-### How Does a Switch Learn MAC Addresses?
+A switch learns a MAC address by examining the source MAC address of an incoming Ethernet frame and associating it with the ingress port and VLAN.
 
-A switch learns the source MAC address of incoming Ethernet frames and associates it with the ingress port and VLAN.
+The switch uses the destination MAC address to decide where to forward a frame.
+
+## 7. ICMP – Internet Control Message Protocol
+
+ICMP is a network-layer control and diagnostic protocol used with IP.
+
+It supports functions such as:
+
+- Connectivity testing
+- Error reporting
+- Network troubleshooting
+- Diagnostic operations
+
+The `ping` utility uses ICMP Echo Request and Echo Reply messages.
+
+Important IPv4 information:
+
+| Feature | Value |
+|---|---|
+| IPv4 Protocol Number | `1` |
+| Encapsulation | ICMP inside IPv4 |
+| TCP/UDP ports | Not used |
+
+ICMP is not a TCP or UDP application protocol. It is carried directly inside an IP packet.
+
+## 8. Important ICMP Message Types
+
+| Type | Message | Purpose |
+|---|---|---|
+| 0 | Echo Reply | Response to an Echo Request |
+| 3 | Destination Unreachable | Reports that a destination or required service is unreachable |
+| 5 | Redirect | Informs a host about a potentially better route |
+| 8 | Echo Request | Used by ping to test reachability |
+| 11 | Time Exceeded | Reports that a packet's TTL expired or a reassembly timer expired |
+
+### Common Type 3 Codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Network unreachable |
+| 1 | Host unreachable |
+| 2 | Protocol unreachable |
+| 3 | Port unreachable |
+| 4 | Fragmentation needed and DF set |
+| 13 | Communication administratively prohibited |
+
+### Common Type 11 Codes
+
+| Code | Meaning |
+|---|---|
+| 0 | TTL exceeded in transit |
+| 1 | Fragment reassembly time exceeded |
+
+Traceroute uses TTL-based probes and ICMP Time Exceeded messages to help identify intermediate routing hops.
+
+Not every connectivity failure necessarily produces an ICMP error response. Firewalls and other policies may silently discard traffic.
+
+## 9. ICMP Echo Request and Echo Reply
+
+A normal IPv4 ping exchange uses two ICMP message types.
+
+### Echo Request
+
+| Field | Value |
+|---|---|
+| ICMP Type | 8 |
+| ICMP Code | 0 |
+| Purpose | Request a response from the destination |
+
+### Echo Reply
+
+| Field | Value |
+|---|---|
+| ICMP Type | 0 |
+| ICMP Code | 0 |
+| Purpose | Respond to the Echo Request |
 
 Example:
 
 ```text
-MAC Address       Port
-
-0010.1113.5004    Fa0/1
-000C.CF91.9BED    Fa0/2
-00E0.B041.87B2    Fa0/3
-0003.E460.E623    Fa0/4
+PC0 → PC1: ICMP Echo Request
+PC1 → PC0: ICMP Echo Reply
 ```
 
-The switch then uses the destination MAC address to make forwarding decisions.
+A successful ping demonstrates that the destination responded to ICMP Echo traffic. It does not guarantee that every application or service is working.
 
-- Known unicast: Forward through the learned destination port.
-- Unknown unicast: Flood through eligible ports in the same VLAN, excluding ingress.
-- Broadcast: Flood through eligible ports in the same VLAN, excluding ingress.
+## 10. Ping and Network Troubleshooting Commands
 
-## 2.7 ARP and Different Networks
-
-ARP resolution depends on whether the destination belongs to the local subnet.
-
-### Same Subnet Communication
-
-Suppose:
-
-```text
-PC0: 192.168.40.40/24
-PC1: 192.168.40.41/24
-```
-
-Both devices belong to `192.168.40.0/24`.
-
-PC0 resolves PC1's MAC address directly.
-
-### Different Subnet Communication
-
-Suppose:
-
-```text
-PC0: 192.168.40.40/24
-Remote PC: 192.168.50.20/24
-Default Gateway: 192.168.40.1
-```
-
-PC0 identifies that the remote destination is outside its local subnet.
-
-Instead of resolving the remote PC's MAC address, PC0 resolves the MAC address of its default gateway.
-
-The Ethernet frame is addressed to the router's local interface MAC, while the IP packet retains the remote destination IP.
-
-**Key concept:** For remote IPv4 destinations, the sender normally ARPs for its next-hop gateway, not the remote host.
-
-## 2.8 ICMP Fundamentals
-
-**ICMP (Internet Control Message Protocol)** is a network-layer protocol used for diagnostic, control, and error-reporting messages.
-
-ICMP helps network devices communicate information about network conditions.
-
-### Common Uses
-
-- Testing connectivity using `ping`.
-- Reporting destination unreachable conditions.
-- Reporting TTL expiration.
-- Supporting network troubleshooting.
-
-### ICMP and IPv4
-
-| Feature | Value |
-|---|---|
-| Protocol | ICMP |
-| OSI Layer Association | Layer 3 |
-| IPv4 Protocol Number | 1 |
-| TCP/UDP Port | Not applicable |
-| Encapsulation | Inside IPv4 |
-
-ICMP does not use TCP or UDP port numbers.
-
-### Ping
-
-The `ping` command normally sends ICMP Echo Request messages and waits for ICMP Echo Reply messages.
-
-- Echo Request: Type 8, Code 0.
-- Echo Reply: Type 0, Code 0.
-
-A successful ping confirms that ICMP communication worked for those probes. It does not guarantee that every application or service is available.
-
-## 2.9 ICMP Message Types and Codes
-
-ICMP messages use Type and Code fields to identify the message and its specific condition.
-
-### Important ICMP Types
-
-| Type | Message | Purpose |
-|---:|---|---|
-| 0 | Echo Reply | Responds to an Echo Request |
-| 3 | Destination Unreachable | Indicates a delivery problem |
-| 5 | Redirect | Informs a host about a better gateway |
-| 8 | Echo Request | Requests an Echo Reply |
-| 11 | Time Exceeded | Indicates a TTL or reassembly timeout condition |
-
-### Common Type 3 — Destination Unreachable Codes
-
-| Code | Meaning |
-|---:|---|
-| 0 | Network Unreachable |
-| 1 | Host Unreachable |
-| 2 | Protocol Unreachable |
-| 3 | Port Unreachable |
-| 4 | Fragmentation Needed and DF Set |
-| 13 | Communication Administratively Prohibited |
-
-### Common Type 11 — Time Exceeded Codes
-
-| Code | Meaning |
-|---:|---|
-| 0 | TTL Exceeded in Transit |
-| 1 | Fragment Reassembly Time Exceeded |
-
-### Type 5 — Redirect
-
-ICMP Redirect messages can inform a host that another gateway is a better next hop.
-
-Common codes identify the type of redirected destination, such as network, host, or TOS-specific variants.
-
-### Traceroute
-
-Traceroute uses probes with controlled TTL values to discover intermediate Layer 3 hops.
-
-When a router decrements a packet's TTL to zero, it normally discards the packet and can send an ICMP Time Exceeded message back to the source.
-
-This helps identify the path through the network.
-
-**Note:** Not every failed ping generates an ICMP error message. Filtering, timeouts, and other conditions can also cause ping failures.
-
-## 2.10 Ping and Network Troubleshooting
-
-Ping is a basic tool for checking IP connectivity.
-
-### Basic Command
-
-```cmd
-ping 192.168.40.41
-```
-
-### Common Ping Results
-
-| Result | Meaning |
-|---|---|
-| Reply from | ICMP Echo Reply received |
-| Request timed out | No reply received before timeout |
-| Destination host unreachable | A device reports that the destination cannot be reached |
-| General failure | Local system or network stack could not complete the operation |
-
-### Useful Troubleshooting Commands
+The following commands were covered during the theoretical lessons.
 
 | Command | Purpose |
 |---|---|
-| `ipconfig` | Check basic IP configuration |
-| `ipconfig /all` | Check detailed IP and physical address information |
-| `ping` | Test IP connectivity |
-| `arp -a` | Inspect ARP cache |
-| `arp -d` | Clear ARP cache |
-| `tracert` | Trace the Layer 3 path |
-| `nslookup` | Test DNS name resolution |
+| `ping <IP-address>` | Test IP connectivity |
+| `ipconfig` | Display IP configuration |
+| `ipconfig /all` | Display detailed adapter information, including MAC address |
+| `arp -a` | Display ARP cache |
+| `arp -d` | Clear ARP entries in the lab environment |
+| `tracert <IP-address>` | Trace the route to a destination |
+| `nslookup <domain>` | Query DNS information |
 
-### Suggested Troubleshooting Approach
+### Common Ping Problems
 
-1. Check physical connectivity and link status.
-2. Verify IP address and subnet mask.
-3. Verify default gateway if communicating with a remote network.
-4. Check ARP resolution for the local destination or next hop.
-5. Verify switch and router forwarding.
-6. Test ICMP connectivity.
-7. Investigate filtering, routing, and application-level issues where necessary.
+A ping failure may be caused by:
 
-This is a practical troubleshooting guide, not a mandatory sequence for every failure.
+- Physical connectivity problems
+- Incorrect IP configuration
+- ARP resolution problems
+- Incorrect subnet mask
+- Routing issues
+- Firewall or ICMP filtering
+- An unavailable destination
 
-## 2.11 ARP and ICMP Encapsulation
+A useful troubleshooting approach is to check physical connectivity, IP configuration, local ARP resolution, switching, routing, and ICMP behavior. The order can vary depending on the symptoms.
 
-ARP and ICMP use different encapsulation methods.
+## 11. How ARP and ICMP Work Together
 
-### ARP Encapsulation
+Consider two devices in the same IPv4 subnet.
 
-ARP is carried directly inside an Ethernet frame.
+PC0 wants to ping PC1.
+
+### Normal Communication Sequence
+
+1. PC0 checks whether the destination IPv4 address is local.
+2. PC0 checks its ARP cache for the destination MAC address.
+3. If the mapping is missing, PC0 generates an ARP Request.
+4. The switch forwards the broadcast to eligible ports in the VLAN.
+5. PC1 recognizes its IPv4 address and responds with an ARP Reply.
+6. PC0 learns the IPv4-to-MAC mapping.
+7. PC0 sends an ICMP Echo Request inside an IPv4 packet and Ethernet frame.
+8. PC1 responds with an ICMP Echo Reply.
+
+### Encapsulation Difference
+
+**ARP:**
 
 ```text
 Ethernet Frame
 └── ARP Message
 ```
 
-EtherType:
-
-`0x0806`
-
-### ICMP Encapsulation
-
-ICMP is carried inside an IPv4 packet, which is then encapsulated in an Ethernet frame.
+**ICMP:**
 
 ```text
 Ethernet Frame
@@ -448,104 +346,42 @@ Ethernet Frame
     └── ICMP Message
 ```
 
-EtherType for IPv4:
-
-`0x0800`
-
-IPv4 Protocol Number for ICMP:
-
-`1`
-
-### Encapsulation Comparison
-
-| Information | ARP | ICMP |
-|---|---|---|
-| Ethernet Header | Yes | Yes |
-| IPv4 Header | No | Yes |
-| Protocol Information | ARP | ICMP |
-| EtherType | 0x0806 | 0x0800 |
-| IPv4 Protocol Number | Not applicable | 1 |
-
-## 2.12 Complete ARP and ICMP Communication Flow
-
-Consider PC0 communicating with PC1 for the first time, with no valid ARP cache entry.
-
-```text
-PC0
- |
- | 1. Check ARP Cache
- |
- | 2. ARP Request (Broadcast)
- v
-Switch
- |
- | 3. Flood Broadcast Frame
- |
- +----------+----------+
- |          |          |
-PC1        PC2        PC3
- |
- | 4. Recognizes Target IP
- |
- | 5. ARP Reply (Unicast)
- v
-Switch
- |
- | 6. Forward to PC0
- v
-PC0
- |
- | 7. Store IP-to-MAC Mapping
- |
- | 8. ICMP Echo Request
- v
-PC1
- |
- | 9. ICMP Echo Reply
- v
-PC0
-```
-
-### Summary of the Flow
-
-1. PC0 checks its ARP cache.
-2. No valid mapping is available.
-3. PC0 sends an ARP Request as a broadcast.
-4. Switch floods the request to eligible ports.
-5. PC1 recognizes its IPv4 address.
-6. PC1 sends an ARP Reply to PC0.
-7. PC0 stores PC1's MAC address in its ARP cache.
-8. PC0 sends an ICMP Echo Request.
-9. PC1 sends an ICMP Echo Reply.
-
-When a valid ARP cache entry already exists, the ARP resolution steps can be skipped.
+For a remote IPv4 destination, the source device normally resolves the MAC address of its default gateway rather than the remote destination host.
 
 ---
 
-# 3. Part 2 — Practical Implementation
+# Part 2 – Practical Implementation
 
-This section documents the experiments actually performed in Cisco Packet Tracer.
+## 12. Lab Objectives
 
-## 3.1 Lab Objectives
+The practical objectives were:
 
-- Configure four PCs in one IPv4 subnet.
-- Verify connectivity between the PCs.
-- Inspect ARP cache entries.
-- Verify switch MAC address learning.
-- Clear the ARP cache.
-- Observe a fresh ARP Request.
-- Inspect broadcast flooding.
-- Analyze ARP Request and Reply packets.
-- Analyze ICMP Echo Request and Echo Reply packets.
-- Verify an ARP Cache Hit.
+1. Build a small LAN using four PCs and one Layer 2 switch.
+2. Configure IPv4 addressing.
+3. Identify each PC's FastEthernet MAC address.
+4. Test connectivity between PC0 and the other PCs.
+5. Inspect PC0's ARP cache.
+6. Inspect the switch MAC address table.
+7. Clear ARP entries and observe a new ARP resolution.
+8. Analyze ARP Request broadcast forwarding.
+9. Inspect the ARP Request and Reply at PC1.
+10. Analyze ICMP Echo Request and Echo Reply.
+11. Verify the learned ARP mapping after resolution.
+12. Inspect the ICMP packet and the Simulation Event List in Packet Tracer.
 
-## 3.2 Network Topology
+## 13. Network Topology
 
-The practical topology consists of four PCs connected to one Cisco 2960 Layer 2 switch.
+The lab contains:
 
-![Network Topology](Network-Topology.png)
+- One Cisco 2960 Layer 2 switch.
+- Four PCs: PC0, PC1, PC2, and PC3.
+- Four Ethernet connections.
 
-### Device Connections
+### Topology
+
+![Mini-Lab-04 Network Topology](Network-Topology.png)
+
+### Switch Port Connections
 
 | Device | Switch Port |
 |---|---|
@@ -554,9 +390,11 @@ The practical topology consists of four PCs connected to one Cisco 2960 Layer 2 
 | PC2 | Fa0/3 |
 | PC3 | Fa0/4 |
 
-## 3.3 IP and MAC Configuration
+The port assignments are also consistent with the MAC addresses learned in the switch's MAC address table.
 
-All PCs were configured with unique IPv4 addresses in the same `/24` subnet.
+## 14. IPv4 Address Configuration
+
+All four PCs were configured in the same IPv4 subnet.
 
 ### IP Addressing Table
 
@@ -567,403 +405,609 @@ All PCs were configured with unique IPv4 addresses in the same `/24` subnet.
 | PC2 | 192.168.40.42 | 255.255.255.0 | Not configured |
 | PC3 | 192.168.40.43 | 255.255.255.0 | Not configured |
 
-### FastEthernet MAC Address Table
+### PC0 Configuration
 
-The physical addresses were checked using:
+![PC0 IP Configuration](IP-Configuration-PC0.png)
+
+### PC1 Configuration
+
+![PC1 IP Configuration](IP-Configuration-PC1.png)
+
+### PC2 Configuration
+
+![PC2 IP Configuration](IP-Configuration-PC2.png)
+
+### PC3 Configuration
+
+![PC3 IP Configuration](IP-Configuration-PC3.png)
+
+### Subnet Information
+
+All devices belong to:
+
+`192.168.40.0/24`
+
+| Item | Value |
+|---|---|
+| Network Address | 192.168.40.0 |
+| Broadcast Address | 192.168.40.255 |
+| First Usable Address | 192.168.40.1 |
+| Last Usable Address | 192.168.40.254 |
+| Subnet Mask | 255.255.255.0 |
+| Prefix Length | /24 |
+
+Since all four PCs are in the same subnet, they can communicate through the Layer 2 switch without requiring a router for this lab.
+
+## 15. FastEthernet MAC Address Verification
+
+We used the following command on the PCs:
 
 ```cmd
 ipconfig /all
 ```
 
-| Device | FastEthernet0 Physical Address | Switch Port |
-|---|---|---|
-| PC0 | 0010.1113.5004 | Fa0/1 |
-| PC1 | 000C.CF91.9BED | Fa0/2 |
-| PC2 | 00E0.B041.87B2 | Fa0/3 |
-| PC3 | 0003.E460.E623 | Fa0/4 |
+This command displays detailed network adapter information, including the Physical Address, which represents the adapter's MAC address.
 
-**Note:** Only FastEthernet0 MAC addresses are relevant to this Ethernet lab. Bluetooth physical addresses were not used.
+The lab uses the FastEthernet0 Physical Address, not the Bluetooth adapter's Physical Address.
 
-### PC0 IP Configuration
+### Actual IP and MAC Address Table
 
-![PC0 Configuration](IP-Configuration-PC0.png)
+| Device | IPv4 Address | FastEthernet0 MAC Address | Switch Port |
+|---|---|---|---|
+| PC0 | 192.168.40.40 | 0010.1113.5004 | Fa0/1 |
+| PC1 | 192.168.40.41 | 000C.CF91.9BED | Fa0/2 |
+| PC2 | 192.168.40.42 | 00E0.B041.87B2 | Fa0/3 |
+| PC3 | 192.168.40.43 | 0003.E460.E623 | Fa0/4 |
 
-### PC1 IP Configuration
+These are the actual addresses observed in the lab.
 
-![PC1 Configuration](IP-Configuration-PC1.png)
+## 16. Connectivity Testing from PC0
 
-### PC2 IP Configuration
+We tested connectivity from PC0 to the other three PCs.
 
-![PC2 Configuration](IP-Configuration-PC2.png)
-
-### PC3 IP Configuration
-
-![PC3 Configuration](IP-Configuration-PC3.png)
-
-## 3.4 Connectivity Testing
-
-We used PC0 as the source device and tested connectivity to the other three PCs.
-
-### Commands
+### PC0 to PC1
 
 ```cmd
 ping 192.168.40.41
+```
+
+Result: 4 packets sent, 4 received, 0% packet loss.
+
+### PC0 to PC2
+
+```cmd
 ping 192.168.40.42
+```
+
+Result: 4 packets sent, 4 received, 0% packet loss.
+
+### PC0 to PC3
+
+```cmd
 ping 192.168.40.43
 ```
 
-### Results
+Result: 4 packets sent, 4 received, 0% packet loss.
 
-| Source | Destination | Sent | Received | Loss | Maximum RTT |
+### Combined Connectivity Evidence
+
+![Ping Test PC0 to PC1, PC2, and PC3](Ping-Test-PC0-to-PC1-PC2-and-PC3.png)
+
+### Ping Results Summary
+
+| Source | Destination | Packets Sent | Packets Received | Loss | TTL |
 |---|---|---:|---:|---:|---:|
-| PC0 | PC1 | 4 | 4 | 0% | 1 ms |
-| PC0 | PC2 | 4 | 4 | 0% | 1 ms |
-| PC0 | PC3 | 4 | 4 | 0% | 0 ms |
+| PC0 | PC1 | 4 | 4 | 0% | 128 |
+| PC0 | PC2 | 4 | 4 | 0% | 128 |
+| PC0 | PC3 | 4 | 4 | 0% | 128 |
 
-All six? No — these were three source-to-destination tests from PC0, each with four successful Echo Replies.
+Observed response times:
 
-All three destinations were reachable from PC0 during the tests.
+| Destination | Minimum | Maximum | Average |
+|---|---:|---:|---:|
+| PC1 | 0 ms | 1 ms | 0 ms |
+| PC2 | 0 ms | 1 ms | 0 ms |
+| PC3 | 0 ms | 0 ms | 0 ms |
 
-### Ping Test Evidence
+All three connectivity tests were successful.
 
-![PC0 Ping and Packet Analysis](PC0-to-PC1-ARP-and-ICMP-Packet-Analysis.png)
+## 17. Inspecting PC0's ARP Cache
 
-## 3.5 ARP Cache Inspection
+After connectivity testing, we inspected PC0's ARP cache.
 
-After pinging the three destination PCs, we inspected PC0's ARP cache.
-
-### Command
+Command:
 
 ```cmd
 arp -a
 ```
 
-### Observed Entries
+### Actual Output
 
-| Internet Address | Physical Address | Type |
-|---|---|---|
-| 192.168.40.41 | 000c.cf91.9bed | Dynamic |
-| 192.168.40.42 | 00e0.b041.87b2 | Dynamic |
-| 192.168.40.43 | 0003.e460.e623 | Dynamic |
+```text
+Internet Address      Physical Address      Type
 
-This confirmed that PC0 had learned the MAC addresses associated with the three destination IPv4 addresses.
+192.168.40.41         000c.cf91.9bed         dynamic
+192.168.40.42         00e0.b041.87b2         dynamic
+192.168.40.43         0003.e460.e623         dynamic
+```
+
+### Screenshot Evidence
 
 ![PC0 ARP Cache](PC0-ARP-Cache.png)
 
-## 3.6 Switch MAC Address Table
+### Observation
 
-On Switch0, we executed:
+PC0 had three dynamic ARP entries:
+
+- PC1's IPv4 address mapped to PC1's MAC address.
+- PC2's IPv4 address mapped to PC2's MAC address.
+- PC3's IPv4 address mapped to PC3's MAC address.
+
+This demonstrates the IPv4-to-MAC mapping maintained in PC0's ARP cache.
+
+## 18. Inspecting the Switch MAC Address Table
+
+We inspected the switch's learned MAC addresses using:
 
 ```cisco
-show mac address-table
+Switch#show mac address-table
 ```
 
-### Observed MAC Address Table
+### Actual Output
 
 ```text
 Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+
 1       0003.e460.e623    DYNAMIC     Fa0/4
 1       000c.cf91.9bed    DYNAMIC     Fa0/2
 1       0010.1113.5004    DYNAMIC     Fa0/1
 1       00e0.b041.87b2    DYNAMIC     Fa0/3
 ```
 
-The table confirmed that the switch had dynamically learned the MAC addresses of all four PCs.
+### Screenshot Evidence
 
 ![Switch MAC Address Table](Switch-MAC-Address-Table.png)
 
-## 3.7 Clearing the ARP Cache
+### Observation
 
-To observe fresh ARP resolution, we cleared PC0's ARP cache.
+The switch learned all four PCs' source MAC addresses and associated them with their respective switch ports.
 
-### Commands
+| MAC Address | Learned Port | Device |
+|---|---|---|
+| 0003.e460.e623 | Fa0/4 | PC3 |
+| 000c.cf91.9bed | Fa0/2 | PC1 |
+| 0010.1113.5004 | Fa0/1 | PC0 |
+| 00e0.b041.87b2 | Fa0/3 | PC2 |
+
+This confirms the difference between an endpoint's ARP cache and the switch's MAC address table.
+
+## 19. Clearing PC0's ARP Cache
+
+To observe ARP resolution again, we cleared PC0's ARP cache.
+
+Command:
 
 ```cmd
 arp -d
+```
+
+We then checked the cache:
+
+```cmd
 arp -a
 ```
 
-### Observed Result
+### Actual Result
 
 ```text
 No ARP Entries Found
 ```
 
-This confirmed that the ARP cache was empty at the time of the check.
+The ARP cache was empty after the clearing operation.
 
-![PC0 ARP Cache Clear and ARP Request Analysis](PC0-ARP-Cache-Clear-and-ARP-Request-Analysis.png)
-
-## 3.8 ARP Request Analysis
-
-After clearing the ARP cache, we executed:
+We then initiated communication with PC1:
 
 ```cmd
 ping 192.168.40.41
 ```
 
-PC0 needed PC1's MAC address, so it generated an ARP Request.
+### Screenshot Evidence
 
-### Observed ARP Request Information
+![PC0 ARP Cache Clear and ARP Request Analysis](PC0-ARP-Cache-Clear-and-ARP-Request-Analysis.png)
 
-| Field | Observed Value |
+This screenshot includes the cache-clearing command, the empty-cache result, the ping command, and the selected ARP Request PDU details.
+
+## 20. Analyzing PC0's ARP Request
+
+The selected ARP Request PDU at PC0 showed the following details:
+
+| ARP Field | Actual Value |
 |---|---|
-| Sender MAC | 0010.1113.5004 |
-| Sender IP | 192.168.40.40 |
-| Target MAC | 0000.0000.0000 |
-| Target IP | 192.168.40.41 |
-| Ethernet Destination | FFFF.FFFF.FFFF |
+| Hardware Type | `0x0001` |
+| Protocol Type | `0x0800` |
+| Hardware Address Length | `0x06` |
+| Protocol Address Length | `0x04` |
+| Opcode | `0x0001` |
+| Source MAC | `0010.1113.5004` |
+| Source IP | `192.168.40.40` |
+| Target MAC | `0000.0000.0000` |
+| Target IP | `192.168.40.41` |
 
-This confirmed that PC0 was asking for the MAC address associated with `192.168.40.41`.
+### Interpretation
 
-## 3.9 Switch Broadcast Flooding
+PC0 was asking:
 
-Switch0 received the ARP Request on Fa0/1.
+"Which device has IPv4 address 192.168.40.41? Please provide your MAC address."
+
+The target MAC field contained zeros because PC0 did not yet know PC1's MAC address.
+
+The ARP Request was sent as an Ethernet broadcast.
+
+This is a practical example of ARP resolving a known IPv4 address into a MAC address.
+
+## 21. Analyzing ARP Broadcast Forwarding at Switch0
+
+We selected the ARP Request event at Switch0 in Packet Tracer Simulation Mode.
 
 ### Inbound Information
 
-| Field | Value |
-|---|---|
-| Source MAC | 0010.1113.5004 |
-| Destination MAC | FFFF.FFFF.FFFF |
-| Sender IP | 192.168.40.40 |
-| Target IP | 192.168.40.41 |
-| Incoming Port | Fa0/1 |
+- Source device: PC0
+- Incoming port: Fa0/1
+- Source MAC: `0010.1113.5004`
+- Destination MAC: `FFFF.FFFF.FFFF`
+- Sender IPv4 address: `192.168.40.40`
+- Target IPv4 address: `192.168.40.41`
 
-### Outbound Ports
+### Outbound Information
 
-The switch forwarded the broadcast frame through:
+Switch0 forwarded the broadcast frame through:
 
 - Fa0/2
 - Fa0/3
 - Fa0/4
 
-The incoming port Fa0/1 was excluded.
+The frame was not sent back through its incoming port, Fa0/1.
 
-This demonstrated Layer 2 broadcast flooding within the same VLAN.
+### Screenshot Evidence
 
-![Switch0 ARP Broadcast Flooding](Switch0-ARP-Request-Broadcast-Flooding.png)
+![Switch0 ARP Request Broadcast Flooding](Switch0-ARP-Request-Broadcast-Flooding.png)
 
-## 3.10 ARP Reply Analysis
+### Observation
 
-PC1 received the ARP Request and recognized that `192.168.40.41` was its own IPv4 address.
+The switch received a broadcast Ethernet frame from PC0 and flooded it to the other eligible ports in the same VLAN.
 
-It generated an ARP Reply.
+All three other PCs received the ARP Request.
 
-### Inbound ARP Request at PC1
+PC1 was the device whose IPv4 address matched the target IP address.
 
-| Field | Value |
-|---|---|
-| Source MAC | 0010.1113.5004 |
-| Destination MAC | FFFF.FFFF.FFFF |
-| Sender IP | 192.168.40.40 |
-| Target IP | 192.168.40.41 |
+## 22. Analyzing ARP Request and ARP Reply at PC1
 
-### Outbound ARP Reply from PC1
+We inspected the PDU at PC1 to examine the incoming ARP Request and outgoing ARP Reply.
 
-| Field | Value |
-|---|---|
-| Source MAC | 000C.CF91.9BED |
-| Destination MAC | 0010.1113.5004 |
-| Sender IP | 192.168.40.41 |
-| Target IP | 192.168.40.40 |
+### Inbound PDU – ARP Request
 
-The outbound frame demonstrated that PC1 replied directly to PC0 using a unicast destination MAC address.
+At PC1, the inbound PDU showed:
+
+```text
+Source MAC:      0010.1113.5004
+Destination MAC: FFFF.FFFF.FFFF
+
+ARP Packet Src. IP:  192.168.40.40
+ARP Packet Dest. IP: 192.168.40.41
+```
+
+This was the broadcast ARP Request sent by PC0.
+
+PC1 recognized that the requested target IP address was its own IPv4 address.
+
+### Outbound PDU – ARP Reply
+
+PC1 generated an ARP Reply containing:
+
+```text
+Source MAC:      000C.CF91.9BED
+Destination MAC: 0010.1113.5004
+
+ARP Packet Src. IP:  192.168.40.41
+ARP Packet Dest. IP: 192.168.40.40
+```
+
+PC1 provided its MAC address to PC0.
+
+### Screenshot Evidence
 
 ![PC1 ARP Request and ARP Reply](PC1-ARP-Request-and-ARP-Reply.png)
 
-## 3.11 ICMP Packet Analysis
+### Observation
 
-After ARP resolution, PC0 sent an ICMP Echo Request to PC1.
+The screenshot shows both directions:
 
-### ICMP Echo Request at PC1
+- Inbound ARP Request at PC1.
+- Outbound ARP Reply from PC1.
+
+This demonstrates how the destination device responds to an ARP Request and provides its MAC address to the requesting device.
+
+## 23. Analyzing ICMP Echo Request and Echo Reply at PC1
+
+After ARP resolution, we inspected the ICMP PDU at PC1.
+
+### Inbound PDU – ICMP Echo Request
+
+The inbound packet contained:
 
 | Field | Value |
 |---|---|
-| Ethernet Source MAC | 0010.1113.5004 |
-| Ethernet Destination MAC | 000C.CF91.9BED |
-| IPv4 Source | 192.168.40.40 |
-| IPv4 Destination | 192.168.40.41 |
-| ICMP Type | 8 — Echo Request |
-| ICMP Code | 0 |
+| Source IPv4 | 192.168.40.40 |
+| Destination IPv4 | 192.168.40.41 |
+| ICMP Type | 8 |
+| Source MAC | 0010.1113.5004 |
+| Destination MAC | 000C.CF91.9BED |
 
-### ICMP Echo Reply from PC1
+This was the Echo Request transmitted by PC0.
+
+### Outbound PDU – ICMP Echo Reply
+
+The outbound packet contained:
 
 | Field | Value |
 |---|---|
-| Ethernet Source MAC | 000C.CF91.9BED |
-| Ethernet Destination MAC | 0010.1113.5004 |
-| IPv4 Source | 192.168.40.41 |
-| IPv4 Destination | 192.168.40.40 |
-| ICMP Type | 0 — Echo Reply |
-| ICMP Code | 0 |
+| Source IPv4 | 192.168.40.41 |
+| Destination IPv4 | 192.168.40.40 |
+| ICMP Type | 0 |
+| Source MAC | 000C.CF91.9BED |
+| Destination MAC | 0010.1113.5004 |
 
-The packet analysis demonstrated the use of Ethernet MAC addresses at Layer 2 and IPv4 addresses at Layer 3.
+This was the Echo Reply generated by PC1.
+
+### Screenshot Evidence
 
 ![PC1 ICMP Echo Request and Echo Reply](PC1-ICMP-Echo-Request-and-Echo-Reply.png)
 
-## 3.12 ARP Cache After Resolution
+### Observation
 
-After successful communication, we checked PC0's ARP cache again.
+This packet analysis demonstrates that:
 
-### Command
+- PC0 transmitted an ICMP Echo Request.
+- PC1 received the request.
+- PC1 generated an ICMP Echo Reply.
+- The IPv4 source and destination addresses reversed in the reply.
+- The Ethernet source and destination MAC addresses also reversed.
+
+The ICMP message types were:
+
+- Type 8: Echo Request
+- Type 0: Echo Reply
+
+## 24. PC0 ARP Cache After ARP Resolution
+
+After the ARP and ICMP packet analysis, we checked PC0's ARP cache again using:
 
 ```cmd
 arp -a
 ```
 
-### Observed Entry
+### Actual Output
 
 ```text
 Internet Address      Physical Address      Type
 
-192.168.40.41         000c.cf91.9bed        dynamic
+192.168.40.41         000c.cf91.9bed         dynamic
 ```
 
-PC0 had successfully learned PC1's MAC address.
+### Screenshot Evidence
 
-![PC0 ARP Cache After Resolution](PC0-ARP-Cache-After-ARP-Resolution.png)
+![PC0 ARP Cache After ARP Resolution](PC0-ARP-Cache-After-ARP-Resolution.png)
 
-## 3.13 ARP Cache Hit Experiment
+### Observation
 
-We performed another ping to PC1 while its ARP mapping was already present in PC0's ARP cache.
+PC0's ARP cache now contained the mapping:
 
-### Command
+`192.168.40.41 → 000c.cf91.9bed`
 
-```cmd
-ping 192.168.40.41
-```
+This confirms that PC0 had learned PC1's MAC address after the ARP resolution process.
 
-### Observed Packet Information
+The screenshot is the cache verification evidence following the packet analysis.
 
-**Layer 2 — Ethernet II Header**
+## 25. PC0 Outbound ICMP Packet Analysis
+
+We also inspected the outbound PDU at PC0 in Simulation Mode.
+
+The selected PDU showed the IPv4 and ICMP information for communication with PC1.
+
+### IPv4 Header Information
+
+| Field | Actual Value |
+|---|---|
+| Version | 4 |
+| DSCP | `0x00` |
+| Identification | `0x0001` |
+| Flags | `0x0` |
+| TTL | 128 |
+| Protocol | `0x01` |
+| Fragment Offset | `0x000` |
+| Source IP | 192.168.40.40 |
+| Destination IP | 192.168.40.41 |
+
+### ICMP Information
+
+| Field | Actual Value |
+|---|---|
+| Type | `0x08` |
+| Code | `0x00` |
+| Identification | `0x0002` |
+| Sequence Number | 1 |
+
+### Ethernet Information
+
+The outbound ICMP frame used:
 
 | Field | Value |
 |---|---|
 | Source MAC | 0010.1113.5004 |
 | Destination MAC | 000C.CF91.9BED |
 
-**Layer 3 — IP Header**
+### Screenshot Evidence
 
-| Field | Value |
-|---|---|
-| Source IP | 192.168.40.40 |
-| Destination IP | 192.168.40.41 |
+![PC0 to PC1 ARP and ICMP Packet Analysis](PC0-to-PC1-ARP-and-ICMP-Packet-Analysis.png)
 
-**ICMP Message**
+### Understanding the Simulation Event List
 
-| Field | Value |
-|---|---|
-| Message Type | 8 — Echo Request |
-| Code | 0 |
+The Simulation Event List in this screenshot showed both ICMP and ARP events.
 
-### Experiment Result
+The visible sequence included:
 
-The PDU information showed that PC0 used the existing destination MAC address and sent the ICMP Echo Request directly.
+| Time (sec) | Last Device | At Device | Type |
+|---|---|---|---|
+| 0.000 | — | PC0 | ICMP |
+| 0.000 | — | PC0 | ARP |
+| 0.001 | PC0 | Switch0 | ARP |
+| 0.002 | Switch0 | PC1 | ARP |
+| 0.002 | Switch0 | PC2 | ARP |
+| 0.002 | Switch0 | PC3 | ARP |
+| 0.003 | PC1 | Switch0 | ARP |
+| 0.004 | Switch0 | PC0 | ARP |
+| 0.004 | PC0 | PC0 | ICMP |
+| 0.005 | Switch0 | PC0 | ICMP |
 
-No new ARP resolution was required for this communication because the required mapping was already available.
+### Interpretation
 
-This demonstrated an ARP Cache Hit.
+The Event List shows that:
 
-**Important:** This does not mean ARP is disabled. It means the existing valid mapping was sufficient for the communication.
+1. PC0 initiated ICMP communication.
+2. An ARP event was generated at PC0.
+3. The ARP Request was forwarded through Switch0.
+4. PC1, PC2, and PC3 received the broadcast.
+5. PC1 returned an ARP Reply.
+6. Switch0 forwarded the ARP Reply to PC0.
+7. ICMP communication continued.
 
-![PC0 ARP Cache and ICMP Packet Analysis](PC0-to-PC1-ARP-and-ICMP-Packet-Analysis.png)
+The first ICMP entry in the Event List represents an event generated at PC0. It should not be interpreted as proof that the ICMP Ethernet frame was transmitted before the ARP resolution completed.
 
-## 3.14 Commands Reference
+The screenshot contains evidence of both ARP resolution and ICMP communication.
 
-### PC Commands
+**Important distinction:** This particular capture shows ARP events as well as ICMP events. Therefore, it must not be described as proof that the subsequent ping reused a cached MAC address without another ARP exchange.
 
-| Command | Purpose |
-|---|---|
-| `ipconfig` | Display basic IP configuration |
-| `ipconfig /all` | Display detailed configuration and MAC addresses |
-| `ping 192.168.40.41` | Test PC1 connectivity |
-| `ping 192.168.40.42` | Test PC2 connectivity |
-| `ping 192.168.40.43` | Test PC3 connectivity |
-| `arp -a` | Display ARP cache |
-| `arp -d` | Clear ARP cache |
-
-### Switch Commands
-
-| Command | Purpose |
-|---|---|
-| `show mac address-table` | Display MAC address table |
-| `show mac address-table dynamic` | Display dynamically learned MAC addresses |
-
-## 3.15 Final Observations
-
-The following observations were confirmed during the practical experiments:
-
-| Experiment | Observation |
-|---|---|
-| PC0 to PC1 ping | Successful |
-| PC0 to PC2 ping | Successful |
-| PC0 to PC3 ping | Successful |
-| ARP cache inspection | Three dynamic entries observed |
-| Switch MAC table | Four PC MAC addresses observed |
-| ARP cache clearing | No ARP entries found after clearing |
-| ARP Request | Broadcast destination MAC observed |
-| Switch flooding | Request forwarded through Fa0/2, Fa0/3 and Fa0/4 |
-| ARP Reply | PC1 responded using its MAC address |
-| ICMP Echo Request | Type 8, Code 0 |
-| ICMP Echo Reply | Type 0, Code 0 |
-| ARP Cache Hit | Existing MAC mapping used for direct ICMP transmission |
-
-## 3.16 Learning Outcomes
-
-After completing the theoretical lessons and practical experiments, we learned:
-
-1. ARP resolves IPv4 addresses into MAC addresses.
-2. ARP Requests are normally broadcast.
-3. ARP Replies are normally unicast.
-4. A Layer 2 switch floods broadcast frames within the same VLAN, excluding the incoming port.
-5. ARP cache stores IPv4-to-MAC mappings.
-6. A switch MAC address table stores MAC-to-port mappings.
-7. ARP cache entries can be cleared and learned again.
-8. ICMP Echo Request uses Type 8, Code 0.
-9. ICMP Echo Reply uses Type 0, Code 0.
-10. ICMP is encapsulated inside IPv4.
-11. ARP is carried directly inside an Ethernet frame.
-12. A valid ARP cache entry avoids unnecessary ARP resolution.
-13. For remote destinations, a host normally resolves the MAC address of its next-hop gateway.
-14. Ping is useful for connectivity testing but does not guarantee that every application service is available.
-
-## 3.17 Lab Conclusion
-
-This mini-lab connected theoretical networking concepts with actual packet-level observations in Cisco Packet Tracer.
-
-The theoretical section explained ARP, ICMP, ARP cache behavior, broadcast and unicast communication, ICMP message types, encapsulation, and basic network troubleshooting.
-
-The practical section demonstrated these concepts using four PCs and one Cisco 2960 Layer 2 switch.
-
-We verified successful connectivity, inspected ARP and MAC address tables, cleared the ARP cache, observed ARP broadcast flooding, analyzed ARP Request and Reply packets, and examined ICMP Echo Request and Echo Reply messages.
-
-Finally, the ARP Cache Hit experiment demonstrated that a device can reuse an existing IP-to-MAC mapping to send ICMP communication without performing a new ARP resolution.
-
-**Final takeaway:**
-
-ARP helps a device discover the MAC address needed for local Ethernet delivery, while ICMP provides network-layer diagnostic and control messages. Understanding both protocols is essential for troubleshooting IPv4 communication.
+The separate `PC0-ARP-Cache-After-ARP-Resolution.png` screenshot verifies the learned mapping after this packet-analysis sequence.
 
 ---
 
-# 4. Lab Project File
+# Part 3 – Practical Results and Key Learnings
 
-The complete Cisco Packet Tracer project is included in this directory.
+## 26. Practical Results
 
-[Mini-Lab-04.pkt](Mini-Lab-04.pkt)
+The lab successfully demonstrated the following:
 
-Open the project in Cisco Packet Tracer to inspect the topology and repeat the practical experiments.
+| No. | Practical Activity | Result |
+|---:|---|---|
+| 1 | Configured four PCs in one IPv4 subnet | Successful |
+| 2 | Verified FastEthernet MAC addresses | Successful |
+| 3 | Tested PC0 connectivity to PC1 | Successful |
+| 4 | Tested PC0 connectivity to PC2 | Successful |
+| 5 | Tested PC0 connectivity to PC3 | Successful |
+| 6 | Inspected PC0's ARP cache | Successful |
+| 7 | Inspected the switch MAC address table | Successful |
+| 8 | Cleared PC0's ARP cache | Successful |
+| 9 | Captured an ARP Request | Successful |
+| 10 | Observed switch broadcast flooding | Successful |
+| 11 | Inspected ARP Request and Reply at PC1 | Successful |
+| 12 | Inspected ICMP Echo Request and Reply at PC1 | Successful |
+| 13 | Verified PC1's learned MAC mapping in PC0's ARP cache | Successful |
+| 14 | Analyzed IPv4 and ICMP PDU details at PC0 | Successful |
+
+## 27. Important Concepts Learned
+
+### ARP
+
+- ARP resolves IPv4 addresses into MAC addresses.
+- An ARP Request is normally an Ethernet broadcast.
+- An ARP Reply is normally unicast.
+- ARP is directly encapsulated in Ethernet, not IPv4.
+- ARP cache entries store IP-to-MAC mappings.
+
+### Switching
+
+- A switch learns source MAC addresses on incoming ports.
+- A switch maintains a MAC address table.
+- Broadcast frames are flooded within the same VLAN to eligible ports.
+- The ingress port is excluded from normal broadcast flooding.
+
+### ICMP
+
+- ICMP is carried inside IPv4.
+- Echo Request uses Type 8, Code 0.
+- Echo Reply uses Type 0, Code 0.
+- ICMP does not use TCP or UDP ports.
+
+### Packet Analysis
+
+- Ethernet headers contain source and destination MAC addresses.
+- IPv4 headers contain source and destination IP addresses.
+- ICMP messages provide the diagnostic information.
+- Packet Tracer Simulation Mode allows inspection of inbound and outbound PDUs.
+
+## 28. Limitations and Scope of This Lab
+
+This practical lab focused on same-subnet communication through a Layer 2 switch.
+
+The following concepts were covered in theory but were not separately tested as practical experiments in this lab:
+
+- Communication between different IPv4 subnets.
+- Default gateway forwarding.
+- Static ARP configuration.
+- Traceroute testing.
+- ICMP error-message generation.
+- ARP cache aging and expiration timing.
+
+These are not claimed as practical results of Mini-Lab-04.
 
 ---
 
-**Lab:** Mini-Lab-04
+# Part 4 – Lab Files and Resources
 
-**Topic:** ARP and ICMP
+## 29. Packet Tracer Project
 
-**Environment:** Cisco Packet Tracer
+The complete Packet Tracer project is available here:
 
-**Devices:** 4 PCs + 1 Cisco 2960 Layer 2 Switch
+[Download Mini-Lab-04.pkt](Mini-Lab-04.pkt)
 
-**Network:** 192.168.40.0/24
+Open the project in Cisco Packet Tracer to inspect the topology, device configuration, and simulation activities.
 
-**Status:** Completed
+## 30. Screenshots Included
 
+The following screenshots document the practical work:
+
+| No. | Screenshot | Description |
+|---:|---|---|
+| 1 | `Network-Topology.png` | Four-PC network topology |
+| 2 | `IP-Configuration-PC0.png` | PC0 IPv4 configuration |
+| 3 | `IP-Configuration-PC1.png` | PC1 IPv4 configuration |
+| 4 | `IP-Configuration-PC2.png` | PC2 IPv4 configuration |
+| 5 | `IP-Configuration-PC3.png` | PC3 IPv4 configuration |
+| 6 | `Ping-Test-PC0-to-PC1-PC2-and-PC3.png` | PC0 connectivity tests |
+| 7 | `PC0-ARP-Cache.png` | PC0 ARP cache with three mappings |
+| 8 | `Switch-MAC-Address-Table.png` | Learned switch MAC addresses |
+| 9 | `PC0-ARP-Cache-Clear-and-ARP-Request-Analysis.png` | ARP cache clearing and ARP Request analysis |
+| 10 | `Switch0-ARP-Request-Broadcast-Flooding.png` | Switch broadcast forwarding |
+| 11 | `PC1-ARP-Request-and-ARP-Reply.png` | ARP Request and Reply at PC1 |
+| 12 | `PC1-ICMP-Echo-Request-and-Echo-Reply.png` | ICMP Request and Reply at PC1 |
+| 13 | `PC0-ARP-Cache-After-ARP-Resolution.png` | ARP cache after resolution |
+| 14 | `PC0-to-PC1-ARP-and-ICMP-Packet-Analysis.png` | PC0 outbound ICMP PDU and Simulation Event List |
+
+---
+
+## 31. Conclusion
+
+This mini-lab provided practical experience with ARP resolution and ICMP communication in a switched IPv4 LAN.
+
+By configuring four PCs, testing connectivity, examining ARP caches, inspecting the switch MAC address table, and analyzing packet details in Cisco Packet Tracer, we observed how devices discover MAC addresses and exchange ICMP messages.
+
+The lab also demonstrated the difference between endpoint ARP caches and switch MAC address tables, as well as the role of broadcast forwarding in ARP resolution.
+
+Understanding these processes is important for CCNA-level network troubleshooting because successful communication depends on correct IP addressing, Layer 2 forwarding, MAC address resolution, and appropriate network-layer packet handling.
+
+**Lab Status:** Completed
+
+**Technology:** Cisco Packet Tracer
+
+**Certification Track:** CCNA 200-301
