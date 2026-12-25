@@ -1,7 +1,6 @@
 # Mini-Lab-05: Network Performance
 
 ## 1. Overview
-
 This mini-lab explores fundamental network performance concepts through theoretical study and practical network testing using Cisco Packet Tracer.
 
 The practical implementation uses four PCs connected to a Cisco 2960 switch. Each PC is configured with a static IPv4 address in the same subnet. Connectivity is tested using ICMP Ping, while Packet Tracer Simulation Mode is used to observe ICMP communication and Ethernet frame forwarding.
