@@ -1,6 +1,5 @@
 # Mini-Lab-05: Network Performance
 
-
 ## 1. Overview
 This mini-lab explores fundamental network performance concepts through theoretical study and practical network testing using Cisco Packet Tracer.
 
