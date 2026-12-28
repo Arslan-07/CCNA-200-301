@@ -4,4 +4,4 @@ hun
 
 
 4. What is a Collision Domain?
-A Collision Domain is a network segment where two devices transmitting simultaneously can cause Ethernet frame collisions.
+A Collision Domain is a network segment where two devices transmitting simultaneously can cause Ethernet frame collisions
