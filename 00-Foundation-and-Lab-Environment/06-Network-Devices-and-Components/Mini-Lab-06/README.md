@@ -3,5 +3,5 @@ A Network Device is a hardware component that allows network communication by co
 hun
 
 
-4. What is a Collision Domain?
+## 4. What is a Collision Domain?
 A Collision Domain is a network segment where two devices transmitting simultaneously can cause Ethernet frame collisions.
