@@ -1,3 +1,3 @@
 ## Mini-Lab-06 — Network Devices and Components
-On the Way......... /n
+On the Way......... ##
 Work is in progress 
