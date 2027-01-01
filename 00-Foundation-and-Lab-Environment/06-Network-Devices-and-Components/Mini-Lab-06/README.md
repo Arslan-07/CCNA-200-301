@@ -1,66 +1,77 @@
 # Mini-Lab-06 — Network Devices and Components
 
-![Cisco Networking](https://img.shields.io/badge/Cisco-CCNA%20200--301-blue)
-![Platform](https://img.shields.io/badge/Platform-Packet%20Tracer-green)
+![CCNA](https://img.shields.io/badge/CCNA-200--301-blue)
+![Platform](https://img.shields.io/badge/Platform-Cisco%20Packet%20Tracer-green)
 ![Lab Type](https://img.shields.io/badge/Lab-Practical-orange)
 ![Status](https://img.shields.io/badge/Status-Completed-success)
 
 ## 1. Lab Overview
 
-This practical lab demonstrates the roles and interactions of fundamental networking devices in a small routed network.
+This practical lab demonstrates the roles, functions, and interactions of fundamental networking devices in a small routed network.
 
-Using Cisco Packet Tracer, a network was constructed with one router, two switches, two wired PCs, one wireless access point, and one wireless laptop.
+Using Cisco Packet Tracer, a network was designed and implemented with one router, two Layer 2 switches, two wired PCs, one wireless access point, and one wireless laptop.
 
-The lab focuses on how switches learn MAC addresses, how routers connect different IP networks, how wireless clients join a LAN through an access point, and how ARP resolves IPv4 addresses into MAC addresses.
+The practical exercises demonstrate:
 
-The practical work also includes router interface verification, routing-table inspection, ARP-table inspection, Simulation Mode packet analysis, and end-to-end connectivity testing.
+- Router-based communication between two IPv4 networks.
+- Ethernet switching and dynamic MAC address learning.
+- Wireless connectivity through an Access Point.
+- IPv4 addressing and default gateway configuration.
+- ARP Request and ARP Reply operations.
+- ARP cache and router ARP table verification.
+- Routing table inspection.
+- ICMP-based connectivity testing.
+- Packet-level analysis using Cisco Packet Tracer Simulation Mode.
+
+The lab combines theoretical networking concepts with practical configuration, troubleshooting, and verification.
 
 ## 2. Lab Objectives
 
-By completing this lab, the following concepts were demonstrated:
+The main objectives were to:
 
-- Identify the roles of routers, switches, wireless access points, PCs, and NICs.
-- Connect two different IPv4 networks through a router.
-- Configure router interfaces with static IPv4 addresses.
-- Verify interface status and directly connected routes.
-- Understand how switches dynamically learn source MAC addresses.
-- Configure a wireless access point using WPA2-PSK authentication and AES encryption.
-- Associate a wireless laptop with the access point.
-- Understand the role of a default gateway when communicating with a remote subnet.
-- Observe ARP Request and ARP Reply messages in Simulation Mode.
-- Inspect ARP caches on end devices and the router.
-- Verify connectivity between wired and wireless devices across different networks.
+1. Understand the functions of routers, switches, wireless access points, and network interface cards.
+2. Connect two different IPv4 networks through a router.
+3. Configure router interfaces with static IPv4 addresses.
+4. Verify router interface status using Cisco IOS commands.
+5. Examine directly connected and local routes.
+6. Observe dynamic MAC address learning on Layer 2 switches.
+7. Configure a wireless access point using WPA2-PSK and AES.
+8. Connect a wireless laptop to the access point.
+9. Understand how a default gateway enables communication with remote networks.
+10. Analyze ARP Requests and Replies in Simulation Mode.
+11. Inspect ARP caches on end devices and the router.
+12. Verify communication between wired and wireless devices.
 
 ## 3. Network Topology
 
-The topology consists of two separate IPv4 LANs connected through a Cisco router.
+The practical topology consists of two separate IPv4 LANs interconnected through Router0.
 
-- LAN 1 uses network `192.168.60.0/24`.
-- LAN 2 uses network `192.168.70.0/24`.
-- Router0 provides Layer 3 connectivity between these networks.
-- Switch0 connects PC0 to LAN 1.
-- Switch1 connects PC1 and the wireless access point to LAN 2.
-- Laptop0 connects wirelessly through Access Point0.
+- LAN 1: `192.168.60.0/24`
+- LAN 2: `192.168.70.0/24`
 
-### Topology Diagram
+Router0 provides Layer 3 connectivity between the two networks.
 
-![Mini-Lab-06 Network Topology](Network-Topology.png)
+Switch0 connects PC0 to LAN 1, while Switch1 connects PC1 and Access Point0 to LAN 2. Laptop0 accesses LAN 2 wirelessly through Access Point0.
 
-### 3.1 Device Inventory
+### 3.1 Network Topology Diagram
+
+![Complete Mini-Lab-06 Network Topology](Network-Topology.png)
+
+### 3.2 Device Inventory
 
 | Device | Model / Type | Quantity | Function |
 |---|---|---:|---|
-| Router0 | Cisco 1941 | 1 | Connects the two IP networks |
-| Switch0 | Cisco 2960 | 1 | Connects LAN 1 devices |
-| Switch1 | Cisco 2960 | 1 | Connects LAN 2 devices |
-| PC0 | End Device | 1 | Wired client in LAN 1 |
-| PC1 | End Device | 1 | Wired client in LAN 2 |
-| Access Point0 | Access Point-PT | 1 | Provides wireless LAN access |
-| Laptop0 | Wireless Laptop | 1 | Wireless client in LAN 2 |
+| Router0 | Cisco 1941 | 1 | Layer 3 routing between LANs |
+| Switch0 | Cisco 2960 | 1 | Ethernet switching in LAN 1 |
+| Switch1 | Cisco 2960 | 1 | Ethernet switching in LAN 2 |
+| PC0 | End Device | 1 | Wired network client |
+| PC1 | End Device | 1 | Wired network client |
+| Access Point0 | Access Point-PT | 1 | Wireless network access |
+| Laptop0 | Wireless Laptop | 1 | Wireless network client |
 
-### 3.2 Physical and Wireless Connections
+### 3.3 Physical and Wireless Connections
 
-| Source Device | Interface | Destination Device | Interface / Connection |
+| Source Device | Source Interface | Destination Device | Destination Interface / Connection |
 |---|---|---|---|
 | Router0 | GigabitEthernet0/0 | Switch0 | GigabitEthernet0/1 |
 | Router0 | GigabitEthernet0/1 | Switch1 | GigabitEthernet0/1 |
@@ -69,11 +80,11 @@ The topology consists of two separate IPv4 LANs connected through a Cisco router
 | Access Point0 | Ethernet uplink | Switch1 | GigabitEthernet0/2 |
 | Laptop0 | Wireless0 | Access Point0 | Wireless association |
 
-All wired connections use Copper Straight-Through cables. Laptop0 connects wirelessly; no Ethernet cable is used for its connection.
+All wired connections use Copper Straight-Through cables. Laptop0 connects to Access Point0 wirelessly.
 
 ## 4. IPv4 Addressing Scheme
 
-The network uses two different `/24` IPv4 subnets.
+The network uses two `/24` IPv4 subnets.
 
 ### 4.1 IP Addressing Table
 
@@ -85,36 +96,35 @@ The network uses two different `/24` IPv4 subnets.
 | PC1 | FastEthernet0 | 192.168.70.10 | 255.255.255.0 | 192.168.70.1 |
 | Laptop0 | Wireless0 | 192.168.70.20 | 255.255.255.0 | 192.168.70.1 |
 
-**Addressing observations:**
+### 4.2 Addressing Observations
 
-- PC0 belongs to `192.168.60.0/24`.
-- PC1 and Laptop0 belong to `192.168.70.0/24`.
-- Router0 has an interface in each subnet.
-- Both end-device LANs use the router interface in their respective subnet as the default gateway.
-- The end devices use manually assigned IPv4 addresses.
+- PC0 belongs to LAN 1 (`192.168.60.0/24`).
+- PC1 and Laptop0 belong to LAN 2 (`192.168.70.0/24`).
+- Router0 provides the default gateway for each subnet.
+- End devices use manually configured IPv4 addresses.
 - DHCP and DNS servers were not configured in this lab.
 
-### 4.2 IP Configuration Evidence
+### 4.3 PC0 IP Configuration
 
-**PC0**
+![PC0 IPv4 Configuration](IP-Configuration-PC0.png)
 
-![PC0 IP Configuration](IP-Configuration-PC0.png)
+### 4.4 PC1 IP Configuration
 
-**PC1**
+![PC1 IPv4 Configuration](IP-Configuration-PC1.png)
 
-![PC1 IP Configuration](IP-Configuration-PC1.png)
+### 4.5 Laptop0 IP Configuration
 
-**Laptop0**
+![Laptop0 IPv4 Configuration](IP-Configuration-Laptop0.png)
 
-![Laptop0 IP Configuration](IP-Configuration-Laptop0.png)
+## 5. Router Configuration and Verification
 
-## 5. Router Configuration
+Router0 is the central Layer 3 device responsible for communication between the two IPv4 networks.
 
-Router0 is the central Layer 3 device connecting the two networks.
+Its two GigabitEthernet interfaces were configured with the gateway addresses for their respective subnets.
 
-Its GigabitEthernet interfaces were assigned the gateway addresses for their respective subnets.
+### 5.1 Router0 Configuration
 
-### 5.1 Configuration Commands
+The following Cisco IOS commands were used:
 
 ```cisco
 enable
@@ -136,7 +146,7 @@ end
 
 ### 5.2 Interface Status Verification
 
-The following command was used:
+Command:
 
 ```cisco
 show ip interface brief
@@ -155,15 +165,14 @@ Vlan1                  unassigned      YES unset  administratively down down
 
 - GigabitEthernet0/0 is configured with `192.168.60.1`.
 - GigabitEthernet0/1 is configured with `192.168.70.1`.
-- Both physical routed interfaces are `up/up`.
-- Router0 can use both interfaces for communication with their directly connected networks.
-- VLAN1 is administratively down; it is not required for the two routed physical interfaces used in this lab.
+- Both routed physical interfaces show `up/up`.
+- VLAN1 is administratively down, but this does not prevent the two physical routed interfaces from operating.
 
 **Screenshot evidence:**
 
-![Router0 Interface Status](Router0-IP-Interface-Status.png)
+![Router0 IP Interface Status](Router0-IP-Interface-Status.png)
 
-![Router0 Interface Status After ARP](Router0-IP-Interface-Status-After-ARP.png)
+![Router0 IP Interface Status After ARP](Router0-IP-Interface-Status-After-ARP.png)
 
 ### 5.3 Routing Table Verification
 
@@ -187,32 +196,32 @@ C 192.168.70.0/24 is directly connected, GigabitEthernet0/1
 L 192.168.70.1/32 is directly connected, GigabitEthernet0/1
 ```
 
+**Route code explanation:**
+
+- `C` — Connected route: a network directly connected to the router.
+- `L` — Local route: the router's own interface IP address, represented as a `/32` host route.
+
 **Analysis:**
 
-The routing table contains two important route types:
+Router0 automatically installed connected and local routes for both operational interfaces.
 
-- `C` — Connected route: identifies a network directly connected to the router.
-- `L` — Local route: identifies the router's own interface IP address as a `/32` host route.
+Since both LANs are directly connected to Router0, no static routes or dynamic routing protocols were required for communication between these two networks.
 
-Router0 automatically installs these routes when its interfaces are configured and operational.
-
-Because both networks are directly connected to Router0, no static route or dynamic routing protocol is required for communication between these two LANs.
-
-A default route was not configured, which is acceptable for this lab because communication is limited to the two directly connected networks.
+A default route was not configured because this lab only required communication between the directly connected LANs.
 
 **Screenshot evidence:**
 
 ![Router0 Routing Table](Router0-Routing-Table.png)
 
-## 6. Switch MAC Address Learning
+## 6. Ethernet Switching and MAC Address Learning
 
-Ethernet switches learn MAC addresses by examining the source MAC address of incoming frames.
+Layer 2 switches learn MAC addresses by examining the source MAC address of incoming Ethernet frames.
 
-The switch records the source MAC address and the interface on which the frame arrived in its MAC address table.
+They associate each learned MAC address with the interface on which the frame arrived.
 
-This lab demonstrated dynamic MAC address learning on both switches.
+This lab demonstrated dynamic MAC address learning on Switch0 and Switch1.
 
-### 6.1 Switch0 MAC Address Table
+### 6.1 Switch0 MAC Address Learning
 
 Command:
 
@@ -229,13 +238,13 @@ After PC0 generated traffic, the observed entries included:
 
 **Analysis:**
 
-- `0003.E4CC.C56D` is PC0's MAC address, learned on FastEthernet0/1.
-- `00D0.BA03.D301` is the Router0 MAC address on its LAN 1 interface, learned on GigabitEthernet0/1.
-- Both entries are dynamic.
+- `0003.E4CC.C56D` belongs to PC0 and was learned on Fa0/1.
+- `00D0.BA03.D301` belongs to Router0's LAN 1 interface and was learned on Gig0/1.
+- Both entries were dynamically learned.
 
-### 6.2 Switch1 MAC Address Table
+### 6.2 Switch1 MAC Address Learning
 
-After PC1 and Laptop0 generated traffic, the observed entries were:
+After PC1 and Laptop0 generated network traffic, Switch1 displayed the following entries:
 
 | VLAN | MAC Address | Type | Port |
 |---|---|---|---|
@@ -243,17 +252,33 @@ After PC1 and Laptop0 generated traffic, the observed entries were:
 | 1 | 0001.C7B6.3E98 | DYNAMIC | Fa0/1 |
 | 1 | 00D0.BA03.D302 | DYNAMIC | Gig0/1 |
 
-**Analysis:**
+**MAC address identification:**
 
-- `0001.C7B6.3E98` is PC1's MAC address, learned on FastEthernet0/1.
-- `00D0.BA03.D302` is Router0's LAN 2 interface MAC address, learned on GigabitEthernet0/1.
-- `0001.97C1.776C` is Laptop0's wireless NIC MAC address, learned on GigabitEthernet0/2 through the access point's Ethernet uplink.
+- `0001.97C1.776C` belongs to Laptop0's wireless NIC and was learned on Gig0/2.
+- `0001.C7B6.3E98` belongs to PC1 and was learned on Fa0/1.
+- `00D0.BA03.D302` belongs to Router0's LAN 2 interface and was learned on Gig0/1.
 
-This confirms that Switch1 learned Laptop0's source MAC address through the port connected to Access Point0.
+The Laptop0 MAC address was learned through the access point's Ethernet uplink connected to Switch1 Gig0/2.
 
-**Important:** These entries demonstrate source-MAC learning. They do not identify the access point's own MAC address.
+**Important:** These entries demonstrate source-MAC learning. They do not identify Access Point0's own MAC address.
 
-The switches used VLAN 1 in the observed MAC address tables. No additional VLAN configuration was part of this lab.
+The observed entries belong to VLAN 1. No additional VLAN configuration was implemented in this lab.
+
+### 6.2.1 Switch1 MAC Address Table — After Laptop0 Traffic
+
+The following screenshot provides practical evidence of dynamic MAC address learning on Switch1 after Laptop0 generated traffic.
+
+![Switch1 MAC Address Table After Laptop0 Traffic](Switch1-MAC-Address-Table-After-Laptop0-Traffic.png)
+
+**Verification:**
+
+| MAC Address | Learned Port | Associated Device |
+|---|---|---|
+| 0001.97C1.776C | Gig0/2 | Laptop0 |
+| 0001.C7B6.3E98 | Fa0/1 | PC1 |
+| 00D0.BA03.D302 | Gig0/1 | Router0 |
+
+**Observation:** Switch1 learned Laptop0's wireless NIC MAC address through GigabitEthernet0/2, the port connected to Access Point0.
 
 ## 7. Wireless Access Point Configuration
 
@@ -261,7 +286,7 @@ Access Point0 provides wireless connectivity to Laptop0 and bridges the wireless
 
 The access point is connected to Switch1 through its Ethernet uplink.
 
-### 7.1 Wireless Configuration
+### 7.1 Access Point0 Wireless Settings
 
 | Setting | Configured Value |
 |---|---|
@@ -274,7 +299,7 @@ The access point is connected to Switch1 through its Ethernet uplink.
 | Authentication | WPA2-PSK |
 | Encryption | AES |
 
-A pre-shared key was configured for wireless authentication. Its value is intentionally not reproduced in this public README.
+A pre-shared key was configured for wireless authentication. The key is intentionally not reproduced in this public documentation.
 
 **Screenshot evidence:**
 
@@ -295,83 +320,85 @@ The wireless client showed:
 
 ![Laptop0 Wireless Association](Laptop0-Wireless-Association.png)
 
-### 7.3 Wireless Access Point Function
+### 7.3 Access Point Function
 
 Access Point0 operates as a Layer 2 wireless bridge in this topology.
 
-It provides connectivity between the wireless client and the wired LAN. It does not perform the inter-subnet routing function; Router0 performs that function.
+It provides connectivity between the wireless client and the wired LAN. It does not perform inter-subnet routing; Router0 performs that function.
 
-Laptop0 receives its IPv4 configuration from the static configuration assigned to its wireless interface.
+Laptop0 uses a manually configured IPv4 address on its wireless interface.
 
-## 8. ARP Fundamentals and Practical Verification
+## 8. ARP Fundamentals and Packet-Level Analysis
 
 Address Resolution Protocol (ARP) resolves an IPv4 address into the corresponding MAC address on a local IPv4 network.
 
-A device uses ARP when it needs the destination MAC address for local Ethernet delivery.
+When a host needs to send an Ethernet frame to a destination on its local subnet, it needs the destination MAC address.
 
-If the destination IP belongs to a remote subnet, the sender resolves the MAC address of its default gateway rather than attempting to resolve the remote host's MAC address directly.
+When the destination belongs to a remote subnet, the host resolves the MAC address of its default gateway instead.
 
-This behavior was demonstrated using PC0 and Router0.
+This process was examined through Packet Tracer Simulation Mode.
 
-### 8.1 PC0 ARP Request
+### 8.1 PC0 Generates an ARP Request
 
-PC0 was configured with:
+PC0 uses:
 
 - IPv4 address: `192.168.60.10`
 - Default gateway: `192.168.60.1`
 
-When PC0 needed to communicate outside its local subnet, it first needed the MAC address associated with its default gateway.
+When PC0 needed to communicate with a device outside its local subnet, it first needed the MAC address of its default gateway.
 
 The observed ARP Request contained:
 
-| Field | Value |
+| Field | Observed Value |
 |---|---|
 | Ethernet Source MAC | 0003.E4CC.C56D |
 | Ethernet Destination MAC | FFFF.FFFF.FFFF |
 | ARP Sender IP | 192.168.60.10 |
 | ARP Target IP | 192.168.60.1 |
-| Frame Type | Broadcast |
+| Ethernet Delivery | Broadcast |
 
 **Analysis:**
 
 PC0 sent a broadcast ARP Request because it did not yet know the gateway's MAC address.
 
-The target protocol address was `192.168.60.1`, not PC1's IP address. This is because PC1 belongs to a different subnet.
+The target protocol address was `192.168.60.1`, not PC1's IP address, because PC1 belongs to a different subnet.
 
 **Screenshot evidence:**
 
 ![PC0 ARP Request PDU Details](PC0-ARP-Request-PDU-Details.png)
 
-### 8.2 Switch0 ARP Request Forwarding
+### 8.2 Switch0 Forwards the ARP Request
 
-Switch0 received the ARP Request on FastEthernet0/1.
+Switch0 received the ARP Request through FastEthernet0/1.
 
 It forwarded the broadcast frame toward Router0 through GigabitEthernet0/1.
 
-**Observed forwarding information:**
-
-| Item | Observation |
+| Field | Observation |
 |---|---|
 | Ingress Interface | Fa0/1 |
-| Egress Interface | Gig0/1 |
+| Observed Egress Interface | Gig0/1 |
 | Ethernet Destination | FFFF.FFFF.FFFF |
 | Frame Type | Broadcast |
 
-This demonstrates how a Layer 2 switch forwards a broadcast frame within the same VLAN.
+**Analysis:**
+
+Switch0 forwards broadcast frames within the same VLAN through eligible ports, excluding the ingress port.
+
+The observed PDU event confirms forwarding toward Router0 through GigabitEthernet0/1.
 
 **Screenshot evidence:**
 
 ![Switch0 ARP Request Forwarding](Switch0-ARP-Request-Forwarding.png)
 
-### 8.3 Router0 ARP Reply
+### 8.3 Router0 Receives the ARP Request and Sends a Reply
 
 Router0 received the ARP Request on GigabitEthernet0/0.
 
-Because the requested IPv4 address `192.168.60.1` belongs to Router0's interface, it responded with an ARP Reply.
+The requested IPv4 address, `192.168.60.1`, belongs to Router0's interface. Router0 therefore responded with an ARP Reply.
 
 Observed ARP Reply details:
 
-| Field | Value |
+| Field | Observed Value |
 |---|---|
 | Ethernet Source MAC | 00D0.BA03.D301 |
 | Ethernet Destination MAC | 0003.E4CC.C56D |
@@ -384,30 +411,32 @@ The ARP Reply provided PC0 with the MAC address of its default gateway.
 
 ![Router0 ARP Request and Reply](Router0-ARP-Request-and-Reply.png)
 
-### 8.4 Switch0 ARP Reply Forwarding
+### 8.4 Switch0 Forwards the ARP Reply
 
-Switch0 received the ARP Reply from Router0 through GigabitEthernet0/1.
+Switch0 received the ARP Reply through GigabitEthernet0/1.
 
 It forwarded the frame to PC0 through FastEthernet0/1.
 
-| Item | Observation |
+| Field | Observed Value |
 |---|---|
 | Ingress Interface | Gig0/1 |
 | Egress Interface | Fa0/1 |
 | Source MAC | 00D0.BA03.D301 |
 | Destination MAC | 0003.E4CC.C56D |
 
-Unlike the ARP Request, the ARP Reply was a unicast Ethernet frame.
+Unlike the ARP Request, the observed ARP Reply was a unicast Ethernet frame.
 
 **Screenshot evidence:**
 
 ![Switch0 ARP Reply Forwarding](Switch0-ARP-Reply-Forwarding.png)
 
-### 8.5 PC0 ARP Reply Reception
+### 8.5 PC0 Receives the ARP Reply
 
-PC0 received the ARP Reply and learned the gateway's MAC address.
+PC0 received the ARP Reply from Router0.
 
-The Ethernet destination MAC in the observed PDU was PC0's MAC address, `0003.E4CC.C56D`.
+The Ethernet destination MAC was PC0's own MAC address, `0003.E4CC.C56D`.
+
+PC0 could now use the learned gateway MAC address for Ethernet delivery to its default gateway.
 
 **Screenshot evidence:**
 
@@ -431,7 +460,7 @@ Observed entry:
 
 PC0 successfully learned the MAC address associated with its default gateway.
 
-This confirms the ARP resolution process for the local gateway.
+This confirms the gateway ARP resolution process.
 
 **Screenshot evidence:**
 
@@ -439,7 +468,7 @@ This confirms the ARP resolution process for the local gateway.
 
 ## 9. Router ARP Table Verification
 
-The router's ARP table was inspected using:
+Router0's ARP table was inspected using:
 
 ```cisco
 show arp
@@ -454,14 +483,12 @@ Observed entries included:
 | 192.168.70.1 | 00D0.BA03.D302 | GigabitEthernet0/1 |
 | 192.168.70.10 | 0001.C7B6.3E98 | GigabitEthernet0/1 |
 
-The router's own interface addresses and the learned neighboring device addresses are visible in the table.
-
 **Analysis:**
 
 - Router0 has its own interface MAC address on each routed interface.
-- It learned PC0's MAC address on the LAN 1 interface.
-- It learned PC1's MAC address on the LAN 2 interface.
-- The ARP table provides the IP-to-MAC mappings required for local Ethernet delivery.
+- It learned PC0's MAC address on LAN 1.
+- It learned PC1's MAC address on LAN 2.
+- The ARP table provides IP-to-MAC mappings used for local Ethernet delivery.
 
 **Screenshot evidence:**
 
@@ -485,7 +512,9 @@ Observed entry:
 192.168.70.1    00d0.ba03.d302    dynamic
 ```
 
-This confirms that PC1 learned the MAC address of its default gateway.
+**Analysis:**
+
+PC1 learned the MAC address of Router0's LAN 2 interface, which is its default gateway.
 
 **Screenshot evidence:**
 
@@ -493,13 +522,13 @@ This confirms that PC1 learned the MAC address of its default gateway.
 
 ### 10.2 Laptop0 ARP Cache Before Communication
 
-Before generating network traffic, Laptop0 showed:
+Before generating network traffic, Laptop0 displayed:
 
 ```text
 No ARP Entries Found
 ```
 
-This provided the initial state for the ARP verification.
+This provided the initial ARP cache state for the experiment.
 
 **Screenshot evidence:**
 
@@ -519,7 +548,7 @@ After communicating with the gateway and other devices, Laptop0's ARP cache cont
 - `192.168.70.1` maps to Router0's LAN 2 interface MAC address.
 - `192.168.70.10` maps to PC1's MAC address.
 
-Laptop0 therefore learned the MAC addresses of both its default gateway and a device on its local subnet.
+Laptop0 therefore learned the MAC addresses of its default gateway and a local network device.
 
 **Screenshot evidence:**
 
@@ -527,13 +556,13 @@ Laptop0 therefore learned the MAC addresses of both its default gateway and a de
 
 ## 11. End-to-End Connectivity Testing
 
-Connectivity was tested using ICMP echo requests with the `ping` command.
+Connectivity was tested using the `ping` command, which uses ICMP Echo Request and Echo Reply messages.
 
-These tests verified communication within each LAN, between the two routed LANs, and between wired and wireless devices.
+The tests verified communication within each LAN, between the two routed LANs, and between wired and wireless devices.
 
 ### 11.1 Connectivity Results
 
-| Source | Destination | Destination IP | Result |
+| Source | Destination | Destination IP | Observed Result |
 |---|---|---|---|
 | PC0 | PC1 | 192.168.70.10 | 4/4 replies, 0% loss |
 | PC1 | PC0 | 192.168.60.10 | 4/4 replies, 0% loss |
@@ -547,21 +576,19 @@ These tests verified communication within each LAN, between the two routed LANs,
 
 **PC0 to PC1**
 
-PC0 successfully communicated with PC1 across the two different IPv4 networks.
-
-The traffic was forwarded through Router0 because the destination belonged to a remote subnet.
+PC0 successfully communicated with PC1 across the two different IPv4 networks. Router0 provided the required Layer 3 forwarding.
 
 **PC1 to PC0**
 
-The reverse-direction test also succeeded, confirming bidirectional communication between the two wired LANs.
+The reverse-direction test also succeeded, confirming bidirectional connectivity between the wired clients in the two LANs.
 
 **Laptop0 to PC0**
 
-Laptop0 successfully communicated with PC0 through its wireless connection to Access Point0, Switch1, Router0, and Switch0.
+Laptop0 successfully communicated with PC0 through its wireless association with Access Point0 and the routed network path.
 
 **PC0 to Laptop0**
 
-The reverse-direction test also succeeded, confirming connectivity between the wired PC and the wireless laptop.
+The reverse-direction test also succeeded, confirming connectivity between the wired PC and wireless laptop.
 
 **Laptop0 to Gateway and PC1**
 
@@ -569,51 +596,53 @@ Laptop0 successfully reached its local default gateway and PC1 on the same subne
 
 ### 11.3 TTL Observations
 
-Some successful ping outputs showed different TTL values:
+Successful ping outputs showed different TTL values:
 
 - Gateway responses: TTL 255.
 - PC1 responses: TTL 128.
 - PC0 responses across Router0: TTL 127.
 
-These values are consistent with the different initial TTL values used by the responding devices and the hop decrement introduced by routed forwarding. TTL is useful as a diagnostic clue, but it should not be treated as definitive proof of a device's operating system or identity.
+These values are consistent with different initial TTL values and the decrement introduced when a packet is routed.
 
-**Important observation:** During one earlier PC0-to-PC1 test, the first echo request timed out while the following three succeeded. Later connectivity tests completed with 0% packet loss. The initial timeout was observed during the ARP/ICMP experiment; its exact cause was not independently established.
+TTL can provide a useful diagnostic clue, but it does not independently establish the operating system or identity of a responding device.
+
+**Additional observation:** During one earlier PC0-to-PC1 test, the first echo request timed out while the following three succeeded. Later tests completed with 0% packet loss. The initial timeout was observed during the ARP/ICMP experiment, but its exact cause was not independently established.
 
 ## 12. Key Technical Concepts Demonstrated
 
-| Concept | Practical Demonstration |
+| Networking Concept | Practical Demonstration |
 |---|---|
-| Router | Connected two different IPv4 networks |
-| Layer 3 Routing | Forwarded traffic between LAN 1 and LAN 2 |
-| Layer 2 Switching | Learned MAC addresses dynamically |
-| MAC Address Table | Mapped source MAC addresses to switch ports |
-| Wireless Access Point | Connected Laptop0 to the wired LAN |
+| Router | Connected two separate IPv4 networks |
+| Layer 3 Routing | Forwarded packets between LAN 1 and LAN 2 |
+| Layer 2 Switching | Dynamically learned source MAC addresses |
+| MAC Address Table | Mapped MAC addresses to switch ports |
+| Wireless Access Point | Provided wireless access to LAN 2 |
 | NIC | Provided network interfaces and MAC addresses |
-| Default Gateway | Provided the next hop for remote-subnet communication |
+| Default Gateway | Provided the next hop for remote-subnet traffic |
 | ARP | Resolved local IPv4 addresses into MAC addresses |
 | ARP Request | Broadcast to discover a target MAC address |
 | ARP Reply | Returned the requested MAC address |
-| ICMP | Verified end-to-end connectivity using ping |
-| Routing Table | Displayed directly connected and local routes |
+| ICMP | Verified connectivity using ping |
+| Routing Table | Displayed connected and local routes |
 
 ## 13. Important Practical Observations
 
 1. A switch learns MAC addresses from the source MAC field of incoming Ethernet frames.
 2. An ARP Request is broadcast within its local Layer 2 broadcast domain.
-3. An ARP Reply is normally sent as a unicast Ethernet frame.
-4. A host communicating with a remote subnet resolves the MAC address of its default gateway, not the remote host's MAC address.
+3. An ARP Reply is normally transmitted as a unicast Ethernet frame.
+4. A host communicating with a remote subnet resolves the MAC address of its default gateway rather than the remote host's MAC address.
 5. A router connects separate IP networks and forwards packets using its routing table.
 6. A wireless access point provides wireless-to-wired Layer 2 connectivity in this topology.
 7. A wireless client's MAC address can be learned by the switch through the access point's wired uplink.
 8. Successful ICMP tests demonstrate connectivity between the tested endpoints.
-9. A router's connected routes are automatically installed when the corresponding interfaces are configured and operational.
-10. An ARP cache stores recently learned IP-to-MAC mappings.
+9. Connected routes are automatically installed when the corresponding router interfaces are configured and operational.
+10. ARP caches maintain recently learned IP-to-MAC mappings.
 
 ## 14. Lab Scope and Limitations
 
-This lab concentrated on routers, Layer 2 switches, wireless access points, NICs, ARP, and basic IP connectivity.
+This practical lab concentrated on routers, Layer 2 switches, wireless access points, NICs, ARP, IPv4 addressing, and basic network connectivity.
 
-The following topics were studied theoretically but were not implemented as separate devices or configurations in this practical topology:
+The following topics were covered theoretically but were not implemented as separate devices or configurations in this practical topology:
 
 - Dedicated modem or ONT.
 - Dedicated firewall appliance and firewall policy configuration.
@@ -621,77 +650,79 @@ The following topics were studied theoretically but were not implemented as sepa
 - Repeater and standalone bridge configuration.
 - DHCP server configuration.
 - Static or dynamic routing beyond the directly connected networks.
-- Additional VLAN creation or inter-VLAN routing.
+- Additional VLAN creation and inter-VLAN routing.
 
-The lab used a router to connect two directly connected LANs. It did not configure Router0 as a dedicated firewall.
+Router0 was used for routing between two directly connected LANs. It was not configured as a dedicated firewall.
 
-## 15. Project Files and Evidence
+## 15. Project Files and Screenshot Evidence
 
-The complete Cisco Packet Tracer project is available below.
+The complete Cisco Packet Tracer project is included in this directory.
 
-**Packet Tracer Project:**
+### 15.1 Packet Tracer Project
 
-[Download / Open Mini-Lab-06.pkt](Mini-Lab-06.pkt)
+**Project filename:** `Mini-Lab-06.pkt`
 
-### Screenshot Evidence Index
+[Open Mini-Lab-06 Packet Tracer Project](Mini-Lab-06.pkt)
 
-All screenshots are stored in the same directory as this README.
+### 15.2 Screenshot Evidence Index
+
+All 20 PNG screenshots are stored in the same directory as this README.
 
 | No. | Screenshot Filename | Description |
 |---:|---|---|
 | 1 | `Network-Topology.png` | Complete network topology |
-| 2 | `Access-Point-Wireless-Configuration.png` | Wireless access point settings |
-| 3 | `IP-Configuration-PC0.png` | PC0 IPv4 configuration |
-| 4 | `IP-Configuration-PC1.png` | PC1 IPv4 configuration |
-| 5 | `IP-Configuration-Laptop0.png` | Laptop0 IPv4 configuration |
-| 6 | `Laptop0-Wireless-Association.png` | Laptop0 wireless association |
-| 7 | `Router0-IP-Interface-Status.png` | Router interface verification |
-| 8 | `Router0-IP-Interface-Status-After-ARP.png` | Router interface status after ARP activity |
-| 9 | `Router0-Routing-Table.png` | Router routing-table verification |
-| 10 | `Switch0-ARP-Request-Forwarding.png` | Switch0 forwarding ARP Request |
-| 11 | `Router0-ARP-Request-and-Reply.png` | Router0 ARP Request and Reply analysis |
-| 12 | `Switch0-ARP-Reply-Forwarding.png` | Switch0 forwarding ARP Reply |
-| 13 | `PC0-ARP-Request-PDU-Details.png` | PC0 ARP Request PDU details |
-| 14 | `PC0-ARP-Reply-Reception.png` | PC0 receiving ARP Reply |
-| 15 | `PC0-ARP-Cache-Verification.png` | PC0 ARP cache |
-| 16 | `PC1-ARP-Cache-Verification.png` | PC1 ARP cache |
-| 17 | `Laptop0-ARP-Cache-Before-Communication.png` | Laptop0 ARP cache before communication |
-| 18 | `Laptop0-ARP-Resolution-Verification.png` | Laptop0 ARP cache after communication |
-| 19 | `Router0-ARP-Table.png` | Router ARP table |
+| 2 | `Access-Point-Wireless-Configuration.png` | Access point wireless configuration |
+| 3 | `IP-Configuration-Laptop0.png` | Laptop0 IPv4 configuration |
+| 4 | `IP-Configuration-PC0.png` | PC0 IPv4 configuration |
+| 5 | `IP-Configuration-PC1.png` | PC1 IPv4 configuration |
+| 6 | `Laptop0-ARP-Cache-Before-Communication.png` | Laptop0 ARP cache before communication |
+| 7 | `Laptop0-ARP-Resolution-Verification.png` | Laptop0 ARP cache after communication |
+| 8 | `Laptop0-Wireless-Association.png` | Laptop0 wireless association |
+| 9 | `PC0-ARP-Cache-Verification.png` | PC0 ARP cache verification |
+| 10 | `PC0-ARP-Reply-Reception.png` | PC0 receives ARP Reply |
+| 11 | `PC0-ARP-Request-PDU-Details.png` | PC0 ARP Request PDU details |
+| 12 | `PC1-ARP-Cache-Verification.png` | PC1 ARP cache verification |
+| 13 | `Router0-ARP-Request-and-Reply.png` | Router0 ARP packet analysis |
+| 14 | `Router0-ARP-Table.png` | Router0 ARP table |
+| 15 | `Router0-IP-Interface-Status-After-ARP.png` | Router interface status after ARP activity |
+| 16 | `Router0-IP-Interface-Status.png` | Router interface status |
+| 17 | `Router0-Routing-Table.png` | Router routing table |
+| 18 | `Switch0-ARP-Reply-Forwarding.png` | Switch0 forwards ARP Reply |
+| 19 | `Switch0-ARP-Request-Forwarding.png` | Switch0 forwards ARP Request |
 | 20 | `Switch1-MAC-Address-Table-After-Laptop0-Traffic.png` | Switch1 MAC learning after Laptop0 traffic |
 
 ## 16. How to Reproduce the Lab
 
 1. Open Cisco Packet Tracer.
 2. Open `Mini-Lab-06.pkt`.
-3. Inspect the topology and physical connections.
+3. Inspect the topology and device connections.
 4. Verify Router0's interface configuration.
 5. Inspect the routing table using `show ip route`.
 6. Verify the IPv4 configuration of PC0, PC1, and Laptop0.
-7. Confirm that Laptop0 is associated with Access Point0.
-8. Generate traffic using ping.
+7. Confirm Laptop0's wireless association with Access Point0.
+8. Generate network traffic using the `ping` command.
 9. Inspect switch MAC address tables using `show mac address-table`.
-10. Inspect ARP caches using `arp -a`.
+10. Inspect end-device ARP caches using `arp -a`.
 11. Inspect Router0's ARP table using `show arp`.
 12. Use Simulation Mode to observe ARP Request and ARP Reply forwarding.
 
 ## 17. Conclusion
 
-This practical lab demonstrated how multiple networking devices work together to provide wired and wireless connectivity across separate IPv4 networks.
+This practical lab demonstrated how different networking devices work together to provide wired and wireless connectivity across separate IPv4 networks.
 
-Router0 successfully connected the `192.168.60.0/24` and `192.168.70.0/24` networks. Switch0 and Switch1 dynamically learned device MAC addresses, while Access Point0 provided wireless connectivity to Laptop0.
+Router0 successfully connected the `192.168.60.0/24` and `192.168.70.0/24` networks. Switch0 and Switch1 dynamically learned MAC addresses, while Access Point0 provided wireless connectivity to Laptop0.
 
-ARP packet analysis demonstrated how a host discovers its default gateway's MAC address and how switches forward ARP broadcast and unicast frames.
+ARP packet analysis demonstrated how a host discovers the MAC address of its default gateway and how switches forward broadcast ARP Requests and unicast ARP Replies.
 
-The successful ping tests confirmed communication between the tested wired and wireless endpoints, including communication across the two routed LANs.
+The successful connectivity tests confirmed communication between the tested wired and wireless endpoints, including communication across the two routed LANs.
 
-Overall, this lab strengthened practical understanding of network devices, Ethernet switching, IPv4 routing, wireless access, MAC address learning, ARP resolution, and ICMP connectivity verification.
+Overall, this lab strengthened practical understanding of network devices, Ethernet switching, IPv4 routing, wireless access, MAC address learning, ARP resolution, and ICMP-based connectivity verification.
 
 ---
 
 **Project:** CCNA 200-301  
 **Topic:** Network Devices and Components  
 **Practical Lab:** Mini-Lab-06  
-**Simulation Tool:** Cisco Packet Tracer  
+**Simulation Platform:** Cisco Packet Tracer  
 **Project File:** `Mini-Lab-06.pkt`  
-**Evidence:** 20 PNG screenshots
+**Screenshot Evidence:** 20 PNG files
